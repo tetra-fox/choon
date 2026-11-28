@@ -14,17 +14,17 @@ permissions:
 jobs:
   check:
     if: github.event_name == 'push'
-    uses: tetra-fox/ci/.github/workflows/release-check.yml@424defaf4714eeaeadfefd8afb6f1edd3bf14527 # v0.1.0
+    uses: tetra-fox/ci/.github/workflows/release-check.yml@main
     with:
       publish-check: true
 
   binaries:
-    uses: tetra-fox/ci/.github/workflows/rust-binaries.yml@424defaf4714eeaeadfefd8afb6f1edd3bf14527 # v0.1.0
+    uses: tetra-fox/ci/.github/workflows/rust-binaries.yml@main
 
   release:
     if: github.event_name == 'push'
     needs: [check, binaries]
-    uses: tetra-fox/ci/.github/workflows/draft-release.yml@424defaf4714eeaeadfefd8afb6f1edd3bf14527 # v0.1.0
+    uses: tetra-fox/ci/.github/workflows/draft-release.yml@main
     permissions:
       contents: write
     with:
