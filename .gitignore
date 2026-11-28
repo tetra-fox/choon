@@ -11,12 +11,12 @@ result-*
 !/samples/make.sh
 !/samples/README.md
 
-# written by `just torture`
-/torture/*
-!/torture/make.sh
-!/torture/run.py
-!/torture/README.md
-!/torture/manifest.tsv
+# written by `just stress`
+/stress/*
+!/stress/make.sh
+!/stress/run.py
+!/stress/README.md
+!/stress/manifest.tsv
 
 # written by `just corpus`
 /corpus/work/

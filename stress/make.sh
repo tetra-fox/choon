@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# writes the torture set of README.md beside this script, with manifest.tsv: generated audio
+# writes the stress set of README.md beside this script, with manifest.tsv: generated audio
 # through real encoders, muxers and byte edits at computed offsets. needs what
-# `nix develop .#torture` brings. `make.sh long` adds the hours-long files of group D
+# `nix develop .#stress` brings. `make.sh long` adds the hours-long files of group D
 set -euo pipefail
 cd "$(dirname "$0")"
 long=${1:-}
@@ -414,7 +414,7 @@ for base in honest lame128; do
   wrap "C-$base-rf64.wav" $ref "RF64"
   ff -i "$src" -c:a pcm_s16le -f w64 "C-$base-wave64.w64"
   wrap "C-$base-wave64.w64" $ref "Wave64"
-  ff -i "$src" -c:a pcm_s16le -write_bext 1 -metadata description="torture" -metadata comment="$(head -c 60000 /dev/zero | tr '\0' x)" "C-$base-broadcast.wav"
+  ff -i "$src" -c:a pcm_s16le -write_bext 1 -metadata description="stress" -metadata comment="$(head -c 60000 /dev/zero | tr '\0' x)" "C-$base-broadcast.wav"
   wrap "C-$base-broadcast.wav" $ref "broadcast WAV with bext and a 60 KB LIST"
   ff -i "$src" -c:a pcm_s16be "C-$base.aiff"
   wrap "C-$base.aiff" $ref "AIFF"
@@ -442,9 +442,9 @@ note C-id3v2-before-flac.flac "as:C-honest_16-44.flac" "$tagged" "an ID3v2 tag o
 note C-id3v2-size-lies.flac limited "a damaged file reads with a limitation or is not read" "an ID3v2 tag that states 256 MB in front of the FLAC"
 cp "$work/lame128.mp3" C-lame128.mp3
 note C-lame128.mp3 consistent "$table: consistent with its bitrate" "lame -b 128"
-ff -i "$work/lame128.mp3" -c:a copy -write_id3v1 1 -write_apetag 1 -metadata title=torture C-id3v1-ape-after.mp3
+ff -i "$work/lame128.mp3" -c:a copy -write_id3v1 1 -write_apetag 1 -metadata title=stress C-id3v1-ape-after.mp3
 note C-id3v1-ape-after.mp3 "as:C-lame128.mp3" "$tagged" "ID3v1 and APE tags after the MP3"
-wavpack -q -y -w "Title=torture" -w "Comment=$(head -c 5000 /dev/zero | tr '\0' x)" "$work/s44.wav" -o C-ape-tag-after.wv
+wavpack -q -y -w "Title=stress" -w "Comment=$(head -c 5000 /dev/zero | tr '\0' x)" "$work/s44.wav" -o C-ape-tag-after.wv
 note C-ape-tag-after.wv "as:C-honest_16-44.flac" "$tagged" "an APE tag after the WavPack file"
 ff -f lavfi -i "nullsrc=s=2700x2600,geq=random(1)*255:128:128" -frames:v 1 -pix_fmt bgr24 "$work/cover.bmp"
 ff -i "$work/lame128.mp3" -i "$work/cover.bmp" -map 0:a -map 1:v -c:a copy -c:v copy -id3v2_version 3 -disposition:v attached_pic C-cover-art-20mb.mp3

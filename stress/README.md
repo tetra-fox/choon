@@ -1,4 +1,4 @@
-# Torture set
+# Stress set
 
 Files made to break `choon`: honest audio that looks like a codec's work, lossy decodes after
 what people do to them, every container, and what disks and networks do to a file. All of it is
@@ -7,12 +7,12 @@ generated: noise and tones from ffmpeg, through each format's own program, then 
 files are not kept in the repository.
 
 ```sh
-just torture        # writes about 2 GB here
-just torture long   # adds files of 1, 6 and 24 hours and WAV files past 2 and 4 GB, about 1 GB
-just torture-run    # reads every file with a release build and judges it
+just stress        # writes about 2 GB here
+just stress long   # adds files of 1, 6 and 24 hours and WAV files past 2 and 4 GB, about 1 GB
+just stress-run    # reads every file with a release build and judges it
 ```
 
-`just torture` runs `make.sh` in a Nix shell that provides ffmpeg, LAME, opus-tools,
+`just stress` runs `make.sh` in a Nix shell that provides ffmpeg, LAME, opus-tools,
 vorbis-tools, fdkaac, flac, WavPack and Monkey's Audio. It also writes
 `seeds/`, a second or less of each format, which `just fuzz-seed` copies into the fuzz corpus.
 

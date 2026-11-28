@@ -25,15 +25,15 @@ lint:
 samples:
     nix develop .#samples -c samples/make.sh
 
-# the files of torture/README.md, written again by the formats' own programs; `just torture long`
+# the files of stress/README.md, written again by the formats' own programs; `just stress long`
 # adds the hours-long ones
-torture *ARGS:
-    nix develop .#torture -c torture/make.sh {{ ARGS }}
+stress *ARGS:
+    nix develop .#stress -c stress/make.sh {{ ARGS }}
 
-# every torture case through a release build, judged against its expectation
-torture-run RESULTS="target/torture.tsv":
+# every stress case through a release build, judged against its expectation
+stress-run RESULTS="target/stress.tsv":
     cargo build --release
-    nix develop .#torture -c torture/run.py {{ RESULTS }} target/release/choon
+    nix develop .#stress -c stress/run.py {{ RESULTS }} target/release/choon
 
 # a corpus of files with a known history, made from lossless masters and read: corpus/README.md
 corpus *ARGS:
@@ -42,7 +42,7 @@ corpus *ARGS:
 # the fuzz recipes need nightly cargo and cargo-fuzz: run them inside `nix develop .#fuzz`
 
 # copy the sample files into fuzz/corpus/<target>, each in full and sampled, with the measures
-# and thresholds the example makes, and the torture set's seeds where `just torture` wrote them
+# and thresholds the example makes, and the stress set's seeds where `just stress` wrote them
 fuzz-seed: (lock "fuzz")
     #!/usr/bin/env bash
     set -euo pipefail
@@ -54,7 +54,7 @@ fuzz-seed: (lock "fuzz")
         { printf "\\$coverage"; cat "$2"; } > "corpus/$1/$coverage-$(basename "$2")"
       done
     }
-    for file in ../src/fixtures/*.{m4a,aac,wv,ape} ../torture/seeds/*; do
+    for file in ../src/fixtures/*.{m4a,aac,wv,ape} ../stress/seeds/*; do
       [ -e "$file" ] || continue
       seed any_bytes "$file"
       case $file in

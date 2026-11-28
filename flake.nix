@@ -80,15 +80,15 @@
           # the encoders samples/make.sh runs
           samples = pkgs.mkShell { packages = encoders; };
 
-          # what torture/make.sh runs beside them: the lossless formats' own programs
-          torture = pkgs.mkShell {
+          # what stress/make.sh runs beside them: the lossless formats' own programs
+          stress = pkgs.mkShell {
             packages =
               encoders
               ++ (with pkgs; [
                 flac
                 wavpack
                 monkeysAudio
-                # torture/run.py
+                # stress/run.py
                 python3
               ]);
           };
