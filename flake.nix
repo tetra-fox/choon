@@ -9,133 +9,128 @@
     };
   };
 
-  outputs =
-    {
-      nixpkgs,
-      rust-overlay,
-      ...
-    }:
-    let
-      inherit (nixpkgs) lib;
-      systems = [
-        "x86_64-linux"
-        "aarch64-linux"
-        "aarch64-darwin"
-      ];
-      forAllSystems = lib.genAttrs systems;
-      pkgsFor =
-        system:
-        import nixpkgs {
-          inherit system;
-          overlays = [ rust-overlay.overlays.default ];
-        };
-    in
-    {
-      devShells = forAllSystems (
-        system:
-        let
-          pkgs = pkgsFor system;
-          # the oldest Rust the manifest's rust-version promises, which rust-overlay names in full
-          rustVersion = (lib.importTOML ./Cargo.toml).package.rust-version;
-          msrv =
-            pkgs.rust-bin.stable.${
-              if lib.length (lib.splitString "." rustVersion) == 2 then "${rustVersion}.0" else rustVersion
-            }.minimal;
-          # cargo-fuzz builds with -Zsanitizer, which only nightly accepts
-          nightly = pkgs.rust-bin.selectLatestNightlyWith (
-            toolchain: toolchain.minimal.override { extensions = [ "rust-src" ]; }
-          );
-          # wasm-bindgen's program writes JavaScript for the wasm-bindgen crate of its own version
-          # alone, so it is the one web/Cargo.toml pins
-          wasmBindgen =
-            pkgs."wasm-bindgen-cli_${
-              lib.replaceStrings [ "=" "." ] [ "" "_" ]
-                (lib.importTOML ./web/Cargo.toml).dependencies.wasm-bindgen
-            }";
-          encoders = with pkgs; [
-            ffmpeg
-            lame
-            opus-tools
-            vorbis-tools
-            fdk-aac-encoder
+  outputs = {
+    nixpkgs,
+    rust-overlay,
+    ...
+  }: let
+    inherit (nixpkgs) lib;
+    systems = [
+      "x86_64-linux"
+      "aarch64-linux"
+      "aarch64-darwin"
+    ];
+    forAllSystems = lib.genAttrs systems;
+    pkgsFor = system:
+      import nixpkgs {
+        inherit system;
+        overlays = [rust-overlay.overlays.default];
+      };
+  in {
+    devShells = forAllSystems (
+      system: let
+        pkgs = pkgsFor system;
+        # the oldest Rust the manifest's rust-version promises, which rust-overlay names in full
+        rustVersion = (lib.importTOML ./Cargo.toml).package.rust-version;
+        msrv =
+          pkgs.rust-bin.stable.${
+            if lib.length (lib.splitString "." rustVersion) == 2
+            then "${rustVersion}.0"
+            else rustVersion
+          }.minimal;
+        # cargo-fuzz builds with -Zsanitizer, which only nightly accepts
+        nightly = pkgs.rust-bin.selectLatestNightlyWith (
+          toolchain: toolchain.minimal.override {extensions = ["rust-src"];}
+        );
+        # wasm-bindgen's program writes JavaScript for the wasm-bindgen crate of its own version
+        # alone, so it is the one web/Cargo.toml pins
+        wasmBindgen =
+          pkgs."wasm-bindgen-cli_${
+            lib.replaceStrings ["=" "."] ["" "_"]
+            (lib.importTOML ./web/Cargo.toml).dependencies.wasm-bindgen
+          }";
+        encoders = with pkgs; [
+          ffmpeg
+          lame
+          opus-tools
+          vorbis-tools
+          fdk-aac-encoder
+        ];
+      in {
+        # the test fixtures build LAME's C source with the shell's compiler and make, and
+        # libopus's with CMake
+        default = pkgs.mkShell {
+          packages = with pkgs; [
+            (rust-bin.fromRustupToolchainFile ./rust-toolchain.toml)
+            cargo-nextest
+            cmake
+            just
+            git
           ];
-        in
-        {
-          # the test fixtures build LAME's C source with the shell's compiler and make, and
-          # libopus's with CMake
-          default = pkgs.mkShell {
-            packages = with pkgs; [
-              (rust-bin.fromRustupToolchainFile ./rust-toolchain.toml)
-              cargo-nextest
-              cmake
-              just
-              git
-            ];
 
-            env.RUST_BACKTRACE = "1";
-          };
+          env.RUST_BACKTRACE = "1";
+        };
 
-          msrv = pkgs.mkShell { packages = [ msrv ]; };
+        msrv = pkgs.mkShell {packages = [msrv];};
 
-          # the encoders samples/make.sh runs
-          samples = pkgs.mkShell { packages = encoders; };
+        # the encoders samples/make.sh runs
+        samples = pkgs.mkShell {packages = encoders;};
 
-          # what stress/make.sh runs beside them: the lossless formats' own programs
-          stress = pkgs.mkShell {
-            packages =
-              encoders
-              ++ (with pkgs; [
-                flac
-                wavpack
-                monkeysAudio
-                # stress/run.py
-                python3
-              ]);
-          };
-
-          # what corpus/corpus runs: the encoders and decoders its files are made with, and
-          # cargo for the reader it builds
-          corpus = pkgs.mkShell {
-            packages = with pkgs; [
-              (rust-bin.fromRustupToolchainFile ./rust-toolchain.toml)
-              ffmpeg-full
-              lame
-              sox
-              mpg123
-              faad2
+        # what stress/make.sh runs beside them: the lossless formats' own programs
+        stress = pkgs.mkShell {
+          packages =
+            encoders
+            ++ (with pkgs; [
+              flac
+              wavpack
+              monkeysAudio
+              # stress/run.py
               python3
-              git
-            ];
-          };
+            ]);
+        };
 
-          fuzz = pkgs.mkShell {
-            packages = [
-              nightly
-              pkgs.cargo-fuzz
-              pkgs.just
-            ];
-          };
+        # what corpus/corpus runs: the encoders and decoders its files are made with, and
+        # cargo for the reader it builds
+        corpus = pkgs.mkShell {
+          packages = with pkgs; [
+            (rust-bin.fromRustupToolchainFile ./rust-toolchain.toml)
+            ffmpeg-full
+            lame
+            sox
+            mpg123
+            faad2
+            python3
+            git
+          ];
+        };
 
-          # what the web recipes run: binaryen for wasm-opt, deno to check the page's types, and
-          # wrangler for `just web-deploy`
-          web = pkgs.mkShell {
-            # wrangler reports its use to its makers unless told not to
-            env.WRANGLER_SEND_METRICS = "false";
+        fuzz = pkgs.mkShell {
+          packages = [
+            nightly
+            pkgs.cargo-fuzz
+            pkgs.just
+          ];
+        };
 
-            packages =
-              (with pkgs; [
-                (rust-bin.fromRustupToolchainFile ./rust-toolchain.toml)
-                wasmBindgen
-                binaryen
-                deno
-                wrangler
-                just
-                git
-              ]);
-          };
-        }
-      );
+        # what the web recipes run: binaryen for wasm-opt, deno to check the page's types, and
+        # wrangler for `just web-deploy`
+        web = pkgs.mkShell {
+          # wrangler reports its use to its makers unless told not to
+          env.WRANGLER_SEND_METRICS = "false";
 
-      formatter = forAllSystems (system: (pkgsFor system).nixfmt);
-    };
+          packages = with pkgs; [
+            (rust-bin.fromRustupToolchainFile ./rust-toolchain.toml)
+            wasmBindgen
+            binaryen
+            deno
+            wrangler
+            just
+            git
+          ];
+        };
+      }
+    );
+
+    formatter = forAllSystems (system: (pkgsFor system).alejandra);
+  };
 }
