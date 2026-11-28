@@ -1,6 +1,3 @@
-// takes files, has one worker read them one after another, shows each reading in the
-// program's words and keeps the readings in localStorage
-
 /** @typedef {import("./worker.js").Posted} Posted */
 
 /**
@@ -122,13 +119,17 @@ function row(item) {
     const { words, reading } = item.result;
     li.dataset.verdict = reading.verdict;
     const details = [make("dt", "", "Format"), make("dd", "", words.format)];
-    if (words.flags.length) details.push(make("dt", "", "Flags"), make("dd", "", words.flags.join(", ")));
+    if (words.flags.length)
+      details.push(make("dt", "", "Flags"), make("dd", "", words.flags.join(", ")));
     if (reading.limitations.length) {
       details.push(make("dt", "", "Limitations"));
       for (const limitation of reading.limitations) details.push(make("dd", "", limitation));
     }
     if (item.unkept) {
-      details.push(make("dt", "", "Kept"), make("dd", "", "no, this browser's storage is full or turned off"));
+      details.push(
+        make("dt", "", "Kept"),
+        make("dd", "", "no, this browser's storage is full or turned off"),
+      );
     }
     const body = [name];
     if (words.found.length) body.push(make("p", "found", words.found.join(", ")));
@@ -136,14 +137,20 @@ function row(item) {
     li.append(make("p", "status", words.verdict), make("div", "body", body));
   } else if (item.state === "unread") {
     li.dataset.verdict = "unread";
-    li.append(make("p", "status", "not read"), make("div", "body", [name, make("p", "found", item.why)]));
+    li.append(
+      make("p", "status", "not read"),
+      make("div", "body", [name, make("p", "found", item.why)]),
+    );
   } else {
     const cancel = make("button", "", "Cancel");
     cancel.setAttribute("type", "button");
     cancel.setAttribute("aria-label", `Cancel ${item.name}`);
     cancel.addEventListener("click", () => canceled(item.id));
     const found = item.state === "reading" ? [make("span", "time", ""), cancel] : [cancel];
-    li.append(make("p", "status", item.state), make("div", "body", [name, make("p", "found", found)]));
+    li.append(
+      make("p", "status", item.state),
+      make("div", "body", [name, make("p", "found", found)]),
+    );
   }
   return li;
 }

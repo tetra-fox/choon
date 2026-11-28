@@ -1,5 +1,3 @@
-# runs when the owner publishes the draft release.yml made. crates.io trusts this workflow in the
-# crates-io environment through trusted publishing, so no crates.io token is stored
 name: publish
 
 on:
@@ -21,8 +19,6 @@ jobs:
       - uses: cachix/install-nix-action@3dc140bfc76c49fbd4dd958429132e3746bcb086 # v31.11.5
       - uses: rust-lang/crates-io-auth-action@3268eb413133e2960fa4ae0e963ca76380c54cd9 # v1.0.6
         id: auth
-      # release.yml built this tag's package with `just publish-check`; skipping the verify build
-      # keeps dependency build scripts from running while the token is in the environment
       - run: nix develop -c cargo publish --no-verify
         env:
           CARGO_REGISTRY_TOKEN: ${{ steps.auth.outputs.token }}

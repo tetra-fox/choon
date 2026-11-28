@@ -1,7 +1,3 @@
-# turns on github's auto-merge for a dependabot cargo pull request, which then merges once the
-# checks the branch ruleset requires (ci.yml) pass. no pull request code runs here. action and
-# flake input bumps are left for review, since an action's code and the flake's toolchain run
-# where publish.yml holds the crates.io token
 name: deps
 
 on: pull_request

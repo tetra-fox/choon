@@ -1,6 +1,3 @@
-# each push to main serves the page from Cloudflare as the Worker of web/wrangler.jsonc. the
-# cloudflare environment's secret CLOUDFLARE_API_TOKEN is a token that can edit the account's
-# Workers
 name: deploy
 
 on:
@@ -11,7 +8,6 @@ on:
 permissions:
   contents: read
 
-# one deploy at a time, and a newer push waits for the one running instead of ending it
 concurrency:
   group: ${{ github.workflow }}
   cancel-in-progress: false

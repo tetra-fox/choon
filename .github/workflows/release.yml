@@ -1,6 +1,3 @@
-# a v* tag makes a draft release with the program built for each platform; publishing the draft
-# by hand runs publish.yml. run by hand it only builds the program and keeps the binaries as the
-# run's artifacts
 name: release
 
 on:
@@ -8,7 +5,6 @@ on:
     tags: ["v*"]
   workflow_dispatch:
 
-# the checks run every dependency's code, so only the release job can write
 permissions:
   contents: read
 
@@ -64,13 +60,10 @@ jobs:
       ARTIFACT: ${{ matrix.artifact }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      # rustup instead of the flake, which has no Windows; it installs the toolchain that
-      # rust-toolchain.toml names
       - name: Set up Rust
         run: |
           rustup toolchain install
           rustup target add "$TARGET"
-      # the program has no C dependency, so the musl targets link without a musl C compiler
       - run: cargo build --release --locked --target "$TARGET"
       - name: Name the binary
         run: |
