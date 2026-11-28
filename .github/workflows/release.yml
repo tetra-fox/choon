@@ -9,6 +9,18 @@ permissions:
   contents: read
 
 jobs:
+  bin:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      name: ${{ steps.bin.outputs.name }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - id: bin
+        run: |
+          name="$(cargo metadata --no-deps --format-version 1 | jq -er '.packages[0].targets[] | select(.kind == ["bin"]) | .name')"
+          echo "name=$name" >> "$GITHUB_OUTPUT"
+
   check:
     if: github.event_name == 'push'
     runs-on: ubuntu-latest
@@ -29,27 +41,28 @@ jobs:
       - run: nix develop -c just publish-check
 
   build:
+    needs: bin
     strategy:
       matrix:
         include:
           - os: ubuntu-latest
             target: x86_64-unknown-linux-musl
-            artifact: choon-linux-amd64
+            suffix: linux-amd64
           - os: ubuntu-24.04-arm
             target: aarch64-unknown-linux-musl
-            artifact: choon-linux-arm64
+            suffix: linux-arm64
           - os: windows-latest
             target: x86_64-pc-windows-msvc
-            artifact: choon-windows-amd64.exe
+            suffix: windows-amd64.exe
           - os: windows-latest
             target: aarch64-pc-windows-msvc
-            artifact: choon-windows-arm64.exe
+            suffix: windows-arm64.exe
           - os: macos-latest
             target: x86_64-apple-darwin
-            artifact: choon-macos-amd64
+            suffix: macos-amd64
           - os: macos-latest
             target: aarch64-apple-darwin
-            artifact: choon-macos-arm64
+            suffix: macos-arm64
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
     defaults:
@@ -57,7 +70,8 @@ jobs:
         shell: bash
     env:
       TARGET: ${{ matrix.target }}
-      ARTIFACT: ${{ matrix.artifact }}
+      BIN: ${{ needs.bin.outputs.name }}
+      ARTIFACT: ${{ needs.bin.outputs.name }}-${{ matrix.suffix }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Set up Rust
@@ -67,34 +81,36 @@ jobs:
       - run: cargo build --release --locked --target "$TARGET"
       - name: Name the binary
         run: |
-          src="target/$TARGET/release/choon"
+          src="target/$TARGET/release/$BIN"
           [[ "$RUNNER_OS" == Windows ]] && src="$src.exe"
           mv "$src" "$ARTIFACT"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: ${{ matrix.artifact }}
-          path: ${{ matrix.artifact }}
+          name: ${{ env.ARTIFACT }}
+          path: ${{ env.ARTIFACT }}
           if-no-files-found: error
 
   macos-universal:
-    needs: build
+    needs: [bin, build]
     runs-on: macos-latest
     timeout-minutes: 10
+    env:
+      BIN: ${{ needs.bin.outputs.name }}
     steps:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          pattern: choon-macos-*
+          pattern: ${{ env.BIN }}-macos-*
           merge-multiple: true
-      - run: lipo -create -output choon-macos-universal choon-macos-amd64 choon-macos-arm64
+      - run: lipo -create -output "$BIN-macos-universal" "$BIN-macos-amd64" "$BIN-macos-arm64"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: choon-macos-universal
-          path: choon-macos-universal
+          name: ${{ env.BIN }}-macos-universal
+          path: ${{ env.BIN }}-macos-universal
           if-no-files-found: error
 
   release:
     if: github.event_name == 'push'
-    needs: [check, build, macos-universal]
+    needs: [bin, check, build, macos-universal]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -105,7 +121,7 @@ jobs:
           merge-multiple: true
       - uses: softprops/action-gh-release@8a0cd651e5b2365bd640854a3fa5dfc70e4875f3 # v3.0.4
         with:
-          files: choon-*
+          files: ${{ needs.bin.outputs.name }}-*
           fail_on_unmatched_files: true
           draft: true
           # a tag such as v0.2.0-rc1 is published as a prerelease, which is never marked latest
