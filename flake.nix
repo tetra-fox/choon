@@ -1,47 +1,13 @@
 {
   description = "choon, which tells whether an audio file is what its format claims";
 
-  inputs = {
-    nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
-    rust-overlay = {
-      url = "github:oxalica/rust-overlay";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-  };
+  inputs.ci.url = "github:tetra-fox/ci";
 
-  outputs = {
-    nixpkgs,
-    rust-overlay,
-    ...
-  }: let
-    inherit (nixpkgs) lib;
-    systems = [
-      "x86_64-linux"
-      "aarch64-linux"
-      "aarch64-darwin"
-    ];
-    forAllSystems = lib.genAttrs systems;
-    pkgsFor = system:
-      import nixpkgs {
-        inherit system;
-        overlays = [rust-overlay.overlays.default];
-      };
-  in {
-    devShells = forAllSystems (
-      system: let
-        pkgs = pkgsFor system;
-        # the oldest Rust the manifest's rust-version promises, which rust-overlay names in full
-        rustVersion = (lib.importTOML ./Cargo.toml).package.rust-version;
-        msrv =
-          pkgs.rust-bin.stable.${
-            if lib.length (lib.splitString "." rustVersion) == 2
-            then "${rustVersion}.0"
-            else rustVersion
-          }.minimal;
-        # cargo-fuzz builds with -Zsanitizer, which only nightly accepts
-        nightly = pkgs.rust-bin.selectLatestNightlyWith (
-          toolchain: toolchain.minimal.override {extensions = ["rust-src"];}
-        );
+  outputs = {ci, ...}: {
+    devShells = ci.lib.eachSystem ci.lib.systems (
+      pkgs: let
+        inherit (pkgs) lib;
+        toolchain = ci.lib.toolchain pkgs ./rust-toolchain.toml;
         # wasm-bindgen's program writes JavaScript for the wasm-bindgen crate of its own version
         # alone, so it is the one web/Cargo.toml pins
         wasmBindgen =
@@ -61,7 +27,7 @@
         # libopus's with CMake
         default = pkgs.mkShell {
           packages = with pkgs; [
-            (rust-bin.fromRustupToolchainFile ./rust-toolchain.toml)
+            toolchain
             cargo-nextest
             cmake
             just
@@ -71,7 +37,7 @@
           env.RUST_BACKTRACE = "1";
         };
 
-        msrv = pkgs.mkShell {packages = [msrv];};
+        msrv = pkgs.mkShell {packages = [(ci.lib.msrv pkgs ./Cargo.toml)];};
 
         # the encoders samples/make.sh runs
         samples = pkgs.mkShell {packages = encoders;};
@@ -93,7 +59,7 @@
         # cargo for the reader it builds
         corpus = pkgs.mkShell {
           packages = with pkgs; [
-            (rust-bin.fromRustupToolchainFile ./rust-toolchain.toml)
+            toolchain
             ffmpeg-full
             lame
             sox
@@ -106,7 +72,7 @@
 
         fuzz = pkgs.mkShell {
           packages = [
-            nightly
+            (ci.lib.nightly pkgs)
             pkgs.cargo-fuzz
             pkgs.just
           ];
@@ -119,7 +85,7 @@
           env.WRANGLER_SEND_METRICS = "false";
 
           packages = with pkgs; [
-            (rust-bin.fromRustupToolchainFile ./rust-toolchain.toml)
+            toolchain
             wasmBindgen
             binaryen
             deno
@@ -131,6 +97,6 @@
       }
     );
 
-    formatter = forAllSystems (system: (pkgsFor system).alejandra);
+    formatter = ci.formatter;
   };
 }
