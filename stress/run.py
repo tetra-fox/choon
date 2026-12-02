@@ -26,7 +26,7 @@ SAMPLED = ["--max-full-minutes", "0.2", "--sampled-windows", "20"]
 MODES = {"line": [], "json": ["--json"], "sampled": ["--json", *SAMPLED]}
 LOSSY = {"likely_transcode", "mixed_sources"}
 # the families the manifest names, as the JSON writes them
-FAMILIES = {"LAME": "lame", "ffmpeg or fdk-aac": "ffmpeg_or_fdk", "libopus": "libopus"}
+FAMILIES = {"LAME": "lame", "FFmpeg or fdk-aac": "ffmpeg_or_fdk", "libopus": "libopus"}
 # limitations that say nothing of how much of the file was read
 GENERIC = (
     "Only the first two of",

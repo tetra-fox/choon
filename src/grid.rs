@@ -28,7 +28,7 @@
 //! the lowest count, and how far that count sits below the others, is the codec's
 //! [`CodecScan`]. The AAC analysis is a long block's: a 2048-point MDCT at a hop of 1024. It
 //! runs once with each of the two windows the format gives a long block, the
-//! Kaiser-Bessel-derived one, which ffmpeg's encoder uses, and the sine one, which Apple's
+//! Kaiser-Bessel-derived one, which FFmpeg's encoder uses, and the sine one, which Apple's
 //! uses. The values an encoder zeroed come back only under its own window, so each analysis
 //! finds the other's grid weakly. A Vorbis long block has the same length and hop under a
 //! window of its own, and the analysis runs with that window too, at the file's rate alone.
@@ -309,7 +309,7 @@ pub struct OpusShort {
   pub frames: usize,
   /// Offset of an uncut decode's grid that counts the most frames in the windows, in samples.
   ///
-  /// libopus delays its input by 312 samples, or by 120 in its low-delay mode, which ffmpeg
+  /// libopus delays its input by 312 samples, or by 120 in its low-delay mode, which FFmpeg
   /// sets for frames under 10 ms. The windows are counted on the grid each delay leaves.
   pub uncut_offset: usize,
   /// Number of frames counted in the windows at `uncut_offset`.

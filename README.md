@@ -17,7 +17,7 @@ Check that lossless audio is actually lossless. A command-line tool and a Rust l
 - Finds that grid after a conversion between 44.1 and 48 kHz
 - Finds an Opus decode at 48 kHz or converted to 44.1 kHz, with or without a gain after the
   decode, in CELT and hybrid modes, in frames of 2.5 to 60 ms
-- Tuned on LAME, libopus, libvorbis and ffmpeg's AAC, MP2, WMA, AC-3 and E-AC-3, at the
+- Tuned on LAME, libopus, libvorbis and FFmpeg's AAC, MP2, WMA, AC-3 and E-AC-3, at the
   settings under [Results](#results)
 - Names the [encoder family](docs/encoders.md#encoder-family) a grid fits, such as LAME, Helix,
   fdk-aac or libopus, by its quantizer's steps or its offset
@@ -356,18 +356,18 @@ was encoded from a master, decoded, and written as FLAC.
 | Audio                                                         | Public         | Library          |
 | ------------------------------------------------------------- | -------------- | ---------------- |
 | MP3 (LAME), CBR 96 to 320 kbps and V0 to V9                   | 3,808 of 3,808 | 9,632 of 9,632   |
-| AAC (ffmpeg), 96 to 256 kbps                                  | 952 of 952     | 2,408 of 2,408   |
+| AAC (FFmpeg), 96 to 256 kbps                                  | 952 of 952     | 2,408 of 2,408   |
 | Opus (libopus), 64 to 256 kbps                                | 1,190 of 1,190 | 3,008 of 3,010   |
 | Vorbis (libvorbis), q2 to q8                                  | 1,666 of 1,666 | 4,214 of 4,214   |
 | Vorbis (libvorbis), q10                                       | 238 of 238     | 598 of 602       |
-| MP2 (ffmpeg), 128 to 384 kbps                                 | 952 of 952     | 2,408 of 2,408   |
-| WMA (ffmpeg), 64 to 320 kbps                                  | 952 of 952     | 2,408 of 2,408   |
-| AC-3 (ffmpeg), 192 to 640 kbps                                | 942 of 952     | 2,386 of 2,408   |
-| E-AC-3 (ffmpeg), 192 and 384 kbps                             | 475 of 476     | 1,201 of 1,204   |
+| MP2 (FFmpeg), 128 to 384 kbps                                 | 952 of 952     | 2,408 of 2,408   |
+| WMA (FFmpeg), 64 to 320 kbps                                  | 952 of 952     | 2,408 of 2,408   |
+| AC-3 (FFmpeg), 192 to 640 kbps                                | 942 of 952     | 2,386 of 2,408   |
+| E-AC-3 (FFmpeg), 192 and 384 kbps                             | 475 of 476     | 1,201 of 1,204   |
 | MP3, AAC, Opus or Vorbis encoded again as MP3                 | 1,428 of 1,428 | 3,612 of 3,612   |
 | MP3 and AAC with gain, dither or peak normalization applied   | 4,760 of 4,760 | 12,039 of 12,040 |
 | MP3 and AAC resampled between 44.1 and 48 kHz                 | 1,190 of 1,190 | 3,009 of 3,010   |
-| MP3 and AAC decoded by ffmpeg to 16 bits, LAME, mpg123, FAAD2 | 3,808 of 3,808 | 9,632 of 9,632   |
+| MP3 and AAC decoded by FFmpeg to 16 bits, LAME, mpg123, FAAD2 | 3,808 of 3,808 | 9,632 of 9,632   |
 | Lossless masters and their copies                             | 0 of 1,428     | 0 of 3,933       |
 
 - Each cell is the files read as a likely transcode or as mixed sources. 40 of the lossy files

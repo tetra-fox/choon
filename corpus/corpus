@@ -65,7 +65,7 @@ CHAINS = {
     "chain-opus-96-to-mp3-cbr320": ("opus-96", 320),
     "chain-vorbis-q2-to-mp3-cbr320": ("vorbis-q2", 320),
 }
-# encodes run makes in memory and keeps nowhere, to hold the kept ones' size down: ffmpeg's
+# encodes run makes in memory and keeps nowhere, to hold the kept ones' size down: FFmpeg's
 # arguments, the format it writes and the one it reads that as (MPEG audio of every layer is
 # read as mp3)
 UNKEPT = {

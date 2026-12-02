@@ -13,7 +13,7 @@
 //!   encode
 //! - a clip from the WavPack and Monkey's Audio reference encoders, lossless and as hybrid
 //!   WavPack, with the samples it was made from
-//! - a short MP2 file made by ffmpeg
+//! - a short MP2 file made by FFmpeg
 //!
 //! As test support, every function here panics when encoding, writing or decoding fails, and on
 //! audio or an argument outside what its docs state.
@@ -86,7 +86,7 @@ pub const WAVPACK: &[u8] = include_bytes!("fixtures/clip.wv");
 /// Without the correction file the stream is lossy.
 pub const WAVPACK_HYBRID: &[u8] = include_bytes!("fixtures/clip-hybrid.wv");
 
-/// Six seconds of pink noise in two channels as MP2 at 64 kbit/s, made by ffmpeg 9.0.2.
+/// Six seconds of pink noise in two channels as MP2 at 64 kbit/s, made by FFmpeg 9.0.2.
 pub const MP2: &[u8] = include_bytes!("fixtures/clip.mp2");
 
 /// [`CLIP_PCM`] as Monkey's Audio at its normal level, made by `mac` 13.45.
@@ -806,7 +806,7 @@ pub fn through_mp3(audio: &Audio, bitrate: Bitrate, dir: &Path) -> Audio {
 /// Window of the long blocks [`through_transform`] codes with.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum LongWindow {
-  /// Kaiser-Bessel-derived window, as ffmpeg's AAC encoder uses.
+  /// Kaiser-Bessel-derived window, as FFmpeg's AAC encoder uses.
   KaiserBessel,
   /// Sine window, as Apple's AAC encoder uses.
   Sine,

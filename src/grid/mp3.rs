@@ -18,7 +18,7 @@ const MP3_NOISE_GAIN: f64 = 0.527_861_394_696_74;
 /// of the values layer II quantizes
 const SUBBAND_NOISE_GAIN: f64 = 0.176_776_736_260_801_6;
 
-/// half of the MPEG audio synthesis window D in units of 2^-16, as ffmpeg's encoder carries it;
+/// half of the MPEG audio synthesis window D in units of 2^-16, as FFmpeg's encoder carries it;
 /// the analysis window C is D / 32
 const ENWINDOW: [i32; 257] = [
   0, -1, -1, -1, -1, -1, -1, -2, -2, -2, -2, -3, -3, -4, -4, -5, -5, -6, -7, -7, -8, -9, -10, -11,

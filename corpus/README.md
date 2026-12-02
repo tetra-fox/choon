@@ -1,7 +1,7 @@
 # Corpus
 
 Files whose history is known, made from lossless masters and read by `choon`: each master
-encoded by LAME, ffmpeg, libopus and libvorbis, decoded, and written as FLAC. The table says how
+encoded by LAME, FFmpeg, libopus and libvorbis, decoded, and written as FLAC. The table says how
 many of the lossy files read as a transcode, and how many of the masters and their lossless
 copies do.
 
@@ -11,7 +11,7 @@ just corpus run                                     # makes and reads every file
 just corpus table                                   # counts the verdicts
 ```
 
-`just corpus` runs `corpus/corpus` in a Nix shell that provides ffmpeg, LAME, SoX, mpg123,
+`just corpus` runs `corpus/corpus` in a Nix shell that provides FFmpeg, LAME, SoX, mpg123,
 FAAD2, Python and cargo. Without Nix, the program runs wherever those are on the path.
 
 The masters are only ever read. No audio is kept in the repository.
@@ -52,20 +52,20 @@ A master gives about 100 files:
 | --------------------- | --------------------------------------------------------- |
 | Master and its copies | the master and its lossless copies                        |
 | MP3 (LAME)            | CBR 96, 128, 160, 192, 256, 320 kbps and V0 to V9         |
-| AAC (ffmpeg)          | 96, 128, 192, 256 kbps                                    |
+| AAC (FFmpeg)          | 96, 128, 192, 256 kbps                                    |
 | Opus (libopus)        | 64, 96, 128, 192, 256 kbps                                |
 | Vorbis (libvorbis)    | q2 to q8 and q10                                          |
-| MP2 (ffmpeg)          | 128, 192, 256, 384 kbps                                   |
-| WMA (ffmpeg)          | 64, 128, 192, 320 kbps                                    |
-| AC-3 (ffmpeg)         | 192, 384, 448, 640 kbps                                   |
-| E-AC-3 (ffmpeg)       | 192, 384 kbps                                             |
+| MP2 (FFmpeg)          | 128, 192, 256, 384 kbps                                   |
+| WMA (FFmpeg)          | 64, 128, 192, 320 kbps                                    |
+| AC-3 (FFmpeg)         | 192, 384, 448, 640 kbps                                   |
+| E-AC-3 (FFmpeg)       | 192, 384 kbps                                             |
 | Encoded twice         | MP3, AAC, Opus or Vorbis decoded and encoded again as MP3 |
 | Altered decodes       | decodes of five encodes, altered                          |
 
 - The copies: resampled to the other rate and back, upsampled to 96 kHz, dithered to 16 bits,
   lowpassed at 16, 19 and 20 kHz
 - The altered decodes are of MP3 CBR 128, CBR 320 and V0 and of AAC 128 and 256
-- Each of those encodes is decoded to 16 bits, by ffmpeg and by mpg123, LAME or FAAD2, and
+- Each of those encodes is decoded to 16 bits, by FFmpeg and by mpg123, LAME or FAAD2, and
   that decode is dithered, gained by 3 dB up and down, peak normalized, and resampled between
   44.1 and 48 kHz
 

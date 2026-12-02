@@ -70,7 +70,7 @@ pub(crate) struct Short {
   beta: f64,
 }
 
-/// the samples libopus's encoder delays by: 312, or 120 in its low-delay mode, which ffmpeg
+/// the samples libopus's encoder delays by: 312, or 120 in its low-delay mode, which FFmpeg
 /// sets for frames under 10 ms
 pub(crate) const DELAYS: [usize; 2] = [312, 120];
 

@@ -108,7 +108,7 @@ impl Evidence {
 /// An encoder also delays its input by a fixed number of samples, which puts the grid of its
 /// decode at a fixed offset, and an AAC encoder keeps to one of the two windows for its long
 /// blocks. A family the steps do not name is named by these. That guess holds for a decode
-/// whose start was not cut, made by a decoder that cuts the delay the file states, as ffmpeg
+/// whose start was not cut, made by a decoder that cuts the delay the file states, as FFmpeg
 /// does. A cut start or another decoder moves the offset, and encoders that share a delay and
 /// a window read alike.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
@@ -135,12 +135,12 @@ pub enum Family {
   /// [`Evidence::AacSteps`]. A Vorbis decode's AAC count sits at this offset about one time in
   /// thirteen, and shows none.
   Nero,
-  /// AAC encoder of ffmpeg, or fdk-aac, by window and delay.
+  /// AAC encoder of FFmpeg, or fdk-aac, by window and delay.
   ///
   /// Both use the Kaiser-Bessel-derived window and have their delay cut whole. The two share
   /// window and delay, and read so where the steps name neither.
   FfmpegOrFdk,
-  /// AAC encoder of ffmpeg, by its quantizer's steps.
+  /// AAC encoder of FFmpeg, by its quantizer's steps.
   Ffmpeg,
   /// AAC encoder fdk-aac, by its quantizer's steps.
   FdkAac,
@@ -193,8 +193,8 @@ impl fmt::Display for Family {
       Self::Apple => "Apple's AAC encoder",
       Self::Faac => "FAAC",
       Self::Nero => "Nero's AAC encoder",
-      Self::FfmpegOrFdk => "ffmpeg's AAC encoder or fdk-aac",
-      Self::Ffmpeg => "ffmpeg's AAC encoder",
+      Self::FfmpegOrFdk => "FFmpeg's AAC encoder or fdk-aac",
+      Self::Ffmpeg => "FFmpeg's AAC encoder",
       Self::FdkAac => "fdk-aac",
       Self::Fraunhofer => "Fraunhofer's MP3 encoder",
       Self::Shine => "Shine",

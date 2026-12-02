@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# writes the sample files of README.md beside this script: pink noise from ffmpeg, through each
-# encoder's own program and decoded again by ffmpeg. needs ffmpeg, lame, opusenc (opus-tools),
+# writes the sample files of README.md beside this script: pink noise from FFmpeg, through each
+# encoder's own program and decoded again by FFmpeg. needs ffmpeg, lame, opusenc (opus-tools),
 # oggenc (vorbis-tools) and fdkaac, which `nix develop .#samples` brings
 set -euo pipefail
 cd "$(dirname "$0")"
@@ -46,7 +46,7 @@ to_flac opusenc-128.opus opusenc-128_16-48.flac
 to_flac opusenc-128.opus opusenc-128-then-44k_16-44.flac -ar 44100
 
 oggenc --quiet -q 6 -o "$work/oggenc-q6.ogg" "$work/source.wav"
-# ffmpeg's Ogg reader stamps the last Vorbis packets out of order, so the samples are counted
+# FFmpeg's Ogg reader stamps the last Vorbis packets out of order, so the samples are counted
 to_flac "$work/oggenc-q6.ogg" oggenc-q6_16-44.flac -af asetpts=N/SR/TB
 
 to_flac "$work/source.wav" cut-17k_16-44.flac -af "firequalizer=gain='if(lt(f,17000),0,-INF)'"

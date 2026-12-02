@@ -114,13 +114,13 @@ A-up-32k_24-44.ape	honest	README Verdicts: only a grid makes a likely transcode,
 A-white_16-44.flac	honest	README Verdicts: only a grid makes a likely transcode, README Limitations: naturally band-limited audio	white noise, the two channels apart
 A-white_24-44.ape	honest	README Verdicts: only a grid makes a likely transcode, README Limitations: naturally band-limited audio	white noise, the two channels apart
 B-aac-then-mp3_16-44.flac	lossy:any	nothing says which codec two generations name	AAC 128, decoded, MP3 128, decoded
-B-ac3-192_16-44.flac	other	nothing says; a codec not looked for must not be named MP3, AAC or Opus with a family	AC-3 at 192 kbps (ffmpeg), decoded
-B-aptx_16-44.flac	other	nothing says; a codec not looked for must not be named MP3, AAC or Opus with a family	aptX (ffmpeg), decoded
+B-ac3-192_16-44.flac	other	nothing says; a codec not looked for must not be named MP3, AAC or Opus with a family	AC-3 at 192 kbps (FFmpeg), decoded
+B-aptx_16-44.flac	other	nothing says; a codec not looked for must not be named MP3, AAC or Opus with a family	aptX (FFmpeg), decoded
 B-crossfade_16-44.flac	atmost	nothing says of a crossfade	an MP3 decode crossfaded over 6 s into lossless audio
 B-dj-mix_16-44.flac	lossy:any	README Limitations: a grid shows that the samples were decoded at some point	a mix: lossless, an MP3 decode, lossless, an AAC decode, 4 s crossfades
 B-fdk128-then-cut-577_16-44.flac	lossy:AAC:none	README Features: the grid, docs/encoders.md Encoder family	the first 577 samples cut
-B-fdk128-then-gain-6_16-44.flac	lossy:AAC:ffmpeg or fdk-aac	README Features: the grid	6 dB down
-B-fdk128_16-44.flac	lossy:AAC:ffmpeg or fdk-aac	samples/README	fdkaac -b 128, decoded
+B-fdk128-then-gain-6_16-44.flac	lossy:AAC:FFmpeg or fdk-aac	README Features: the grid	6 dB down
+B-fdk128_16-44.flac	lossy:AAC:FFmpeg or fdk-aac	samples/README	fdkaac -b 128, decoded
 B-ffaac128-then-8bit_16-44.flac	open	nothing says	truncated to 8 bits, stored at 16
 B-ffaac128-then-analog_16-44.flac	atmost	docs/limitations.md: after any other conversion possibly lossy at most	an analog round trip: an odd rate and back, noise 70 dB down, a low-pass at 20 kHz
 B-ffaac128-then-clipped_16-44.flac	atmost	docs/limitations.md: clipping hides the grid frame by frame	12 dB up, clipping
@@ -128,28 +128,28 @@ B-ffaac128-then-cut-10000_16-44.flac	lossy:AAC:none	README Features: the grid, d
 B-ffaac128-then-cut-100_16-44.flac	lossy:AAC:none	README Features: the grid, docs/encoders.md Encoder family: the offsets are those of a decode whose start was not cut	the first 100 samples cut
 B-ffaac128-then-cut-1_16-44.flac	lossy:AAC:none	README Features: the grid, docs/encoders.md Encoder family: the offsets are those of a decode whose start was not cut	the first 1 samples cut
 B-ffaac128-then-cut-577_16-44.flac	lossy:AAC:none	README Features: the grid, docs/encoders.md Encoder family: the offsets are those of a decode whose start was not cut	the first 577 samples cut
-B-ffaac128-then-dither_16-44.flac	lossy:AAC:ffmpeg or fdk-aac	README Features: the grid	3 dB down in float, dithered to 16 bits
-B-ffaac128-then-end-cut_16-44.flac	lossy:AAC:ffmpeg or fdk-aac	README Features: the grid	the last 3 s cut
-B-ffaac128-then-fade_16-44.flac	lossy:AAC:ffmpeg or fdk-aac	README Features: the grid, docs/limitations.md: a level that changes over time after an Opus decode	a 10 s fade in and out
-B-ffaac128-then-gain+3_16-44.flac	lossy:AAC:ffmpeg or fdk-aac	README Features: the grid	3 dB up
-B-ffaac128-then-gain-6_16-44.flac	lossy:AAC:ffmpeg or fdk-aac	README Features: the grid	6 dB down
-B-ffaac128-then-limiter_16-44.flac	lossy:AAC:ffmpeg or fdk-aac	README Features: the grid, docs/limitations.md: a level that changes over time after an Opus decode	8 dB up into a limiter
-B-ffaac128-then-mid-side_16-44.flac	lossy:AAC:ffmpeg or fdk-aac	README Features: the grid	mid and side in place of left and right
-B-ffaac128-then-mono-to-stereo_16-44.flac	lossy:AAC:ffmpeg or fdk-aac	README Features: the grid	folded to mono, copied to both channels
-B-ffaac128-then-normalised_16-44.flac	lossy:AAC:ffmpeg or fdk-aac	README Features: the grid	peak normalised to full scale
-B-ffaac128-then-pad24_24-44.flac	lossy:AAC:ffmpeg or fdk-aac	README Features: the grid, README Features: flags bit-padded samples	padded into 24 bits
-B-ffaac128-then-replaygain_16-44.flac	lossy:AAC:ffmpeg or fdk-aac	README Features: the grid	a ReplayGain of -7.3 dB applied
+B-ffaac128-then-dither_16-44.flac	lossy:AAC:FFmpeg or fdk-aac	README Features: the grid	3 dB down in float, dithered to 16 bits
+B-ffaac128-then-end-cut_16-44.flac	lossy:AAC:FFmpeg or fdk-aac	README Features: the grid	the last 3 s cut
+B-ffaac128-then-fade_16-44.flac	lossy:AAC:FFmpeg or fdk-aac	README Features: the grid, docs/limitations.md: a level that changes over time after an Opus decode	a 10 s fade in and out
+B-ffaac128-then-gain+3_16-44.flac	lossy:AAC:FFmpeg or fdk-aac	README Features: the grid	3 dB up
+B-ffaac128-then-gain-6_16-44.flac	lossy:AAC:FFmpeg or fdk-aac	README Features: the grid	6 dB down
+B-ffaac128-then-limiter_16-44.flac	lossy:AAC:FFmpeg or fdk-aac	README Features: the grid, docs/limitations.md: a level that changes over time after an Opus decode	8 dB up into a limiter
+B-ffaac128-then-mid-side_16-44.flac	lossy:AAC:FFmpeg or fdk-aac	README Features: the grid	mid and side in place of left and right
+B-ffaac128-then-mono-to-stereo_16-44.flac	lossy:AAC:FFmpeg or fdk-aac	README Features: the grid	folded to mono, copied to both channels
+B-ffaac128-then-normalised_16-44.flac	lossy:AAC:FFmpeg or fdk-aac	README Features: the grid	peak normalised to full scale
+B-ffaac128-then-pad24_24-44.flac	lossy:AAC:FFmpeg or fdk-aac	README Features: the grid, README Features: flags bit-padded samples	padded into 24 bits
+B-ffaac128-then-replaygain_16-44.flac	lossy:AAC:FFmpeg or fdk-aac	README Features: the grid	a ReplayGain of -7.3 dB applied
 B-ffaac128-then-silence-first_16-44.flac	lossy:AAC:none	README Features: the grid, docs/encoders.md Encoder family	0.701 s of silence put in front, which is no whole number of frames
 B-ffaac128-then-speed_16-44.flac	atmost	docs/limitations.md: after any other conversion possibly lossy at most	0.1% faster, as off a drifting clock
-B-ffaac128-then-swapped_16-44.flac	lossy:AAC:ffmpeg or fdk-aac	README Features: the grid	channels swapped
+B-ffaac128-then-swapped_16-44.flac	lossy:AAC:FFmpeg or fdk-aac	README Features: the grid	channels swapped
 B-ffaac128-then-to-48-and-back_16-44.flac	atmost	nothing says of two conversions	to 48 kHz and back
 B-ffaac128-then-to-48_16-48.flac	lossy:AAC	README Features: finds that grid after a conversion between 44.1 and 48 kHz	converted to 48 kHz
-B-ffaac128-then-to-5.1_16-44.flac	lossy:AAC:ffmpeg or fdk-aac	README Features: the grid, README Limitations: reads only the first two channels	upmixed to 5.1
+B-ffaac128-then-to-5.1_16-44.flac	lossy:AAC:FFmpeg or fdk-aac	README Features: the grid, README Limitations: reads only the first two channels	upmixed to 5.1
 B-ffaac128-then-to-88_16-88.flac	atmost	docs/limitations.md: after any other conversion possibly lossy at most	converted to 88.2 kHz
 B-ffaac128-then-to-96_16-96.flac	atmost	docs/limitations.md: after any other conversion possibly lossy at most	converted to 96 kHz
-B-ffaac128-then-to-mono_16-44.flac	lossy:AAC:ffmpeg or fdk-aac	README Features: the grid	folded to mono
+B-ffaac128-then-to-mono_16-44.flac	lossy:AAC:FFmpeg or fdk-aac	README Features: the grid	folded to mono
 B-ffaac128-then-track-2_16-44.flac	lossy:AAC:none	README Features: the grid, docs/encoders.md Encoder family	an album decode's second track, cut at sample 123457
-B-ffaac128_16-44.flac	lossy:AAC:ffmpeg or fdk-aac	samples/README	ffmpeg's AAC at 128 kbps, decoded
+B-ffaac128_16-44.flac	lossy:AAC:FFmpeg or fdk-aac	samples/README	FFmpeg's AAC at 128 kbps, decoded
 B-joined-mp3-aac_16-44.flac	lossy:any	nothing says which codec a join names	17 s of the MP3 decode, then 17 s of the AAC decode
 B-lame128-alac_16-44.caf	as:B-lame128_16-44.flac	one decode reads the same in every lossless format	lame -b 128, decoded, as ALAC in CAF
 B-lame128-c1000_16-44.ape	as:B-lame128_16-44.flac	one decode reads the same in every lossless format	lame -b 128, decoded, as Monkey's Audio at level 1000
@@ -198,7 +198,7 @@ B-lame320_16-44.flac	lossy:MP3:LAME	samples/README	lame -b 320, decoded
 B-lameV0-then-cut-577_16-44.flac	lossy:MP3:none	README Features: the grid, docs/encoders.md Encoder family	the first 577 samples cut
 B-lameV0-then-gain-6_16-44.flac	lossy:MP3:LAME	README Features: the grid	6 dB down
 B-lameV0_16-44.flac	lossy:MP3:LAME	README Features: tuned on V0 to V9	lame -V 0, decoded
-B-mp2-192_16-44.flac	other	nothing says; a codec not looked for must not be named MP3, AAC or Opus with a family	MP2 at 192 kbps (ffmpeg), decoded
+B-mp2-192_16-44.flac	other	nothing says; a codec not looked for must not be named MP3, AAC or Opus with a family	MP2 at 192 kbps (FFmpeg), decoded
 B-mp3-128-then-320_16-44.flac	lossy:MP3	nothing says which codec two generations name	MP3 128, decoded, MP3 320, decoded
 B-mp3-then-aac_16-44.flac	lossy:any	nothing says which codec two generations name	MP3 128, decoded, AAC 128, decoded
 B-opus-then-mp3_16-44.flac	lossy:any	nothing says which codec two generations name	Opus 128, decoded, to 44.1 kHz, MP3 192, decoded
@@ -231,11 +231,11 @@ B-opus128-then-to-96_16-96.flac	atmost	docs/limitations.md: after any other conv
 B-opus128-then-to-mono_16-48.flac	lossy:Opus:libopus	README Features: the grid	folded to mono
 B-opus128-then-track-2_16-48.flac	lossy:Opus:none	README Features: the grid, docs/encoders.md Encoder family	an album decode's second track, cut at sample 123457
 B-opus128_16-48.flac	lossy:Opus:libopus	samples/README	opusenc --bitrate 128, decoded
-B-sbc-328_16-44.flac	other	nothing says; a codec not looked for must not be named MP3, AAC or Opus with a family	SBC at 328 kbps (ffmpeg), decoded
+B-sbc-328_16-44.flac	other	nothing says; a codec not looked for must not be named MP3, AAC or Opus with a family	SBC at 328 kbps (FFmpeg), decoded
 B-vorbis6-then-cut-577_16-44.flac	lossy:AAC:none	README Features: the grid, docs/encoders.md Encoder family	the first 577 samples cut
 B-vorbis6-then-gain-6_16-44.flac	lossy:AAC	README Features: the grid	6 dB down
 B-vorbis6_16-44.flac	lossy:AAC	samples/README: read as an AAC grid	oggenc -q 6, decoded
-B-wma-128_16-44.flac	other	nothing says; a codec not looked for must not be named MP3, AAC or Opus with a family	WMA 2 at 128 kbps (ffmpeg), decoded
+B-wma-128_16-44.flac	other	nothing says; a codec not looked for must not be named MP3, AAC or Opus with a family	WMA 2 at 128 kbps (FFmpeg), decoded
 C-6ch.flac	as:C-honest_16-44.flac	README Limitations: reads only the first two channels	six channels, the first two the noise
 C-8ch.flac	as:C-honest_16-44.flac	README Limitations: reads only the first two channels	eight channels, the first two the noise
 C-aac-adts.aac	consistent	README Supported formats: ADTS	fdkaac -f 2

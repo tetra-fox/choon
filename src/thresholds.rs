@@ -520,7 +520,7 @@ pub struct StepRule {
 /// rule names a decode whose start was cut too.
 ///
 /// The rules the analyzer ships with were fitted on LAME, Helix, Fraunhofer's codec, Shine,
-/// BladeEnc and GOGO for MP3, and on ffmpeg's encoder and fdk-aac for AAC. Another
+/// BladeEnc and GOGO for MP3, and on FFmpeg's encoder and fdk-aac for AAC. Another
 /// encoder, or another version of one, can fall inside a rule or outside its own.
 #[derive(Clone, Debug, PartialEq)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]

@@ -263,8 +263,8 @@ decode() {
 decode lame128 "lossy:MP3:LAME" "$table" "lame -b 128, decoded"
 decode lameV0 "lossy:MP3:LAME" "README Features: tuned on V0 to V9" "lame -V 0, decoded"
 decode lame320 "lossy:MP3:LAME" "$table" "lame -b 320, decoded"
-decode ffaac128 "lossy:AAC:ffmpeg or fdk-aac" "$table" "ffmpeg's AAC at 128 kbps, decoded"
-decode fdk128 "lossy:AAC:ffmpeg or fdk-aac" "$table" "fdkaac -b 128, decoded"
+decode ffaac128 "lossy:AAC:FFmpeg or fdk-aac" "$table" "FFmpeg's AAC at 128 kbps, decoded"
+decode fdk128 "lossy:AAC:FFmpeg or fdk-aac" "$table" "fdkaac -b 128, decoded"
 decode opus128 "lossy:Opus:libopus" "$table" "opusenc --bitrate 128, decoded"
 decode vorbis6 "lossy:AAC" "$table: read as an AAC grid" "oggenc -q 6, decoded"
 
@@ -275,7 +275,7 @@ treated() {
   decode "$name" "$3" "$4" "$5"
 }
 codec_of() { case $1 in lame*) echo MP3 ;; ffaac* | fdk*) echo AAC ;; opus*) echo Opus ;; vorbis*) echo AAC ;; esac; }
-family_of() { case $1 in lame*) echo :LAME ;; ffaac* | fdk*) echo ":ffmpeg or fdk-aac" ;; opus*) echo :libopus ;; vorbis*) echo ;; esac; }
+family_of() { case $1 in lame*) echo :LAME ;; ffaac* | fdk*) echo ":FFmpeg or fdk-aac" ;; opus*) echo :libopus ;; vorbis*) echo ;; esac; }
 for base in lame128 ffaac128 opus128; do
   codec=$(codec_of $base)
   found="lossy:$codec$(family_of $base)"
@@ -365,19 +365,19 @@ decode opus-then-mp3 "lossy:any" "$twice" "Opus 128, decoded, to 44.1 kHz, MP3 1
 unlooked="nothing says; a codec not looked for must not be named MP3, AAC or Opus with a family"
 ff -i "$work/s44.wav" -c:a mp2 -b:a 192k "$work/x.mp2"
 to16 "$work/x.mp2" mp2-192
-decode mp2-192 other "$unlooked" "MP2 at 192 kbps (ffmpeg), decoded"
+decode mp2-192 other "$unlooked" "MP2 at 192 kbps (FFmpeg), decoded"
 ff -i "$work/s44.wav" -c:a ac3 -b:a 192k "$work/x.ac3"
 to16 "$work/x.ac3" ac3-192
-decode ac3-192 other "$unlooked" "AC-3 at 192 kbps (ffmpeg), decoded"
+decode ac3-192 other "$unlooked" "AC-3 at 192 kbps (FFmpeg), decoded"
 ff -i "$work/s44.wav" -c:a wmav2 -b:a 128k "$work/x.wma"
 to16 "$work/x.wma" wma-128
-decode wma-128 other "$unlooked" "WMA 2 at 128 kbps (ffmpeg), decoded"
+decode wma-128 other "$unlooked" "WMA 2 at 128 kbps (FFmpeg), decoded"
 ff -i "$work/s44.wav" -c:a sbc -b:a 328k "$work/x.sbc"
 to16 "$work/x.sbc" sbc-328
-decode sbc-328 other "$unlooked" "SBC at 328 kbps (ffmpeg), decoded"
+decode sbc-328 other "$unlooked" "SBC at 328 kbps (FFmpeg), decoded"
 ff -i "$work/s44.wav" -c:a aptx "$work/x.aptx"
 ff -f aptx -sample_rate 44100 -i "$work/x.aptx" -c:a pcm_s16le "$work/aptx.wav"
-decode aptx other "$unlooked" "aptX (ffmpeg), decoded"
+decode aptx other "$unlooked" "aptX (FFmpeg), decoded"
 
 # the same decode in every lossless format the analyzer reads
 same="one decode reads the same in every lossless format"

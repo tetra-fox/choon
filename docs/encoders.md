@@ -17,7 +17,7 @@ shares of its bands and neighbouring bands are held against bounds fitted to eac
 | MP3   | Helix      | many steps two quarter powers coarser than the band under, few far    |
 | MP3   | Fraunhofer | few bands at the coarsest step of their granule                       |
 | MP3   | Shine      | one step for every band of a granule, with small values               |
-| AAC   | ffmpeg     | few neighbouring bands with one step                                  |
+| AAC   | FFmpeg     | few neighbouring bands with one step                                  |
 | AAC   | fdk-aac    | half or more neighbouring bands with one step, the rest close         |
 
 - A decode is named where the bounds of one family alone hold, and stays unnamed otherwise
@@ -38,18 +38,18 @@ shares of its bands and neighbouring bands are held against bounds fitted to eac
 | Shine at 96 to 192 kbps             | 69 of 78                  | 72 of 78              | 0                  |
 | Shine at 320 kbps                   | 1 of 26                   | 1 of 26               | 0                  |
 | BladeEnc, GOGO                      | 0 of 260                  | 0 of 260              | 0                  |
-| ffmpeg's AAC                        | 112 of 130                | 111 of 130            | 0                  |
+| FFmpeg's AAC                        | 112 of 130                | 111 of 130            | 0                  |
 | fdk-aac                             | 141 of 208                | 136 of 208            | 0                  |
 | Nero, FAAC                          | 0 of 130                  | 0 of 130              | 0                  |
 
 - A whole LAME, Helix or Nero decode that its steps leave unnamed is named by its offset
 - The bounds were placed on the decodes of 200 other recordings: 100 through LAME, Helix,
-  Shine, BladeEnc, GOGO, fdk-aac and Nero, 60 of them through Fraunhofer's codec and ffmpeg's
-  AAC and 40 through Apple's MP3 encoder, and the corpus's LAME and ffmpeg AAC decodes of 100
+  Shine, BladeEnc, GOGO, fdk-aac and Nero, 60 of them through Fraunhofer's codec and FFmpeg's
+  AAC and 40 through Apple's MP3 encoder, and the corpus's LAME and FFmpeg AAC decodes of 100
   more. Each bound stands 0.02 clear of every decode of another encoder among them that meets
   its rule's other bounds, and Shine's two stand 0.001 and 0.1 clear
 - Of those decodes with their starts cut, the bounds name 871 of 3,294 of LAME, 524 of 600 of
-  Helix, 329 of 360 of Fraunhofer, 230 of 360 of Shine, 257 of 300 of ffmpeg's AAC and 466 of
+  Helix, 329 of 360 of Fraunhofer, 230 of 360 of Shine, 257 of 300 of FFmpeg's AAC and 466 of
   640 of fdk-aac, and none of 840 of BladeEnc and GOGO or 120 of Apple's MP3 encoder
 - LAME's bounds are drawn against GOGO, which was made from LAME's source, and against LAME
   3.90.3 and 3.93.1 at a constant bitrate, which move their steps as GOGO does. They stand
@@ -76,11 +76,11 @@ for its long blocks, so a grid's offset and window fit an encoder family:
 | AAC   | 960    | sine          | Apple                             |
 | AAC   | 0      | sine          | FAAC                              |
 | AAC   | 448    | Kaiser-Bessel | Nero, where AAC's steps show      |
-| AAC   | 0      | Kaiser-Bessel | ffmpeg or fdk-aac                 |
+| AAC   | 0      | Kaiser-Bessel | FFmpeg or fdk-aac                 |
 | Opus  | 228    |               | libopus                           |
 
 - The offsets are those of a decode whose start was not cut, from a decoder that cuts the delay
-  the file states, as ffmpeg does
+  the file states, as FFmpeg does
 - Shine, BladeEnc, GOGO, Apple's and Fraunhofer's MP3 encoders state no delay, and a LAME file
   decoded without that cut sits at offset 1 too
 - The steps' name stands before the offset's for MP3. A cut start that lands on another
@@ -101,7 +101,7 @@ whose cutoff most of the file stops at with a sharp shelf:
 | Family           | Cutoffs                                                          |
 | ---------------- | ---------------------------------------------------------------- |
 | LAME             | the profiles of `choon check --defaults`                         |
-| ffmpeg's AAC     | 16.0 kHz at 96 kbps, 17.25 at 128, 17.96 at 160, 19.27 at 192    |
+| FFmpeg's AAC     | 16.0 kHz at 96 kbps, 17.25 at 128, 17.96 at 160, 19.27 at 192    |
 | fdk-aac          | 14.31 kHz at 96 kbps, 16.0 at 128 and 160, 17.02 at 192 and 256  |
 | fdk-aac, VBR     | 16.53 kHz in mode 4, 19.19 in mode 5; mode 3 cuts at 16.0        |
 
@@ -111,7 +111,7 @@ whose cutoff most of the file stops at with a sharp shelf:
   19.3, and reads as LAME's `~96`, `~192` and `~224 kbps`
 - Helix cuts at 16 kHz at every bitrate unless told otherwise, Fraunhofer's codec moves its
   cutoff with the audio, and Shine does not cut, so no setting is named beside them
-- Of the whole decodes of the 26 recordings, 32 of 130 of ffmpeg's AAC show a setting, each its
+- Of the whole decodes of the 26 recordings, 32 of 130 of FFmpeg's AAC show a setting, each its
   own. Of 208 of fdk-aac 80 do: 65 their own and 15 in mode 3 the `~128-160 kbps` it shares
 
 ## Tested encoders
@@ -123,7 +123,7 @@ Decodes to FLAC of 40 recordings per setting, at each encoder's common bitrates:
 | MP3    | LAME 3.90.3, 3.93.1, 3.97, 3.98.4, 3.99.5, 3.100   | 38 to 40             |
 | MP3    | Helix, Shine, BladeEnc, GOGO                       | 39 to 40             |
 | MP3    | Apple (Music) at 160 and 320 kbps and VBR          | 39 to 40             |
-| AAC-LC | ffmpeg, fdk-aac                                    | 40                   |
+| AAC-LC | FFmpeg, fdk-aac                                    | 40                   |
 | AAC-LC | Nero, Apple (CBR, constrained VBR, true VBR)       | 39 to 40             |
 | AAC-LC | FAAC at 128 kbps and at quality 100                | 30 and 36            |
 | AAC-LC | FAAC at 256 kbps                                   | 5                    |
