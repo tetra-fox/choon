@@ -67,6 +67,9 @@ pub struct Thresholds {
 /// the sample rate of [`wave`]
 const RATE: u32 = 44_100;
 
+/// four seconds at [`RATE`]: the frames of a [`wave`] the grid scan's four stretches fit in
+pub const SCANNED: u32 = 4 * RATE;
+
 /// a stereo WAV file of `frames` sample frames whose samples are `samples` over and over, as
 /// 32-bit floats when `float` and as 16-bit integers otherwise
 pub fn wave(samples: &[u8], frames: u32, float: bool) -> Vec<u8> {
@@ -90,16 +93,16 @@ pub fn wave(samples: &[u8], frames: u32, float: bool) -> Vec<u8> {
   wave
 }
 
-/// four seconds of noise from a fixed seed as a 16-bit WAV file, long enough for the grid scan
+/// [`SCANNED`] frames of noise from a fixed seed as a 16-bit WAV file
 pub fn noise() -> Vec<u8> {
   let mut state = 1u32;
-  let samples: Vec<u8> = (0..4 * RATE * 4)
+  let samples: Vec<u8> = (0..SCANNED * 4)
     .map(|_| {
       state = state.wrapping_mul(1_664_525).wrapping_add(1_013_904_223);
       (state >> 24) as u8
     })
     .collect();
-  wave(&samples, 4 * RATE, false)
+  wave(&samples, SCANNED, false)
 }
 
 #[cfg(test)]
