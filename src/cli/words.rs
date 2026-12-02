@@ -76,7 +76,7 @@ pub fn format(claimed: &Claimed, bitrate_kbps: Option<u32>, duration: f64) -> St
     channels => format!("{channels} channels"),
   });
   if let Some(kbps) = bitrate_kbps {
-    format.push(format!("{kbps} kbit/s"));
+    format.push(format!("{kbps} kbps"));
   }
   let seconds = duration.round() as u64;
   format.push(format!("{}:{:02}", seconds / 60, seconds % 60));
