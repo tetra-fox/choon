@@ -196,7 +196,7 @@ done
 
 ```toml
 [dependencies]
-choon = { version = "0.2", default-features = false }
+choon = { version = "0.3", default-features = false }
 ```
 
 ```rust,no_run
