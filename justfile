@@ -93,7 +93,7 @@ fuzz TARGET SECONDS="": fuzz-seed
 # the analyzer as WebAssembly with SIMD, built twice: on one thread into web/page/wasm, and
 # with threads over a shared memory into web/page/threads, which takes nightly to build the
 # standard library again with atomics. each with the JavaScript wasm-bindgen writes for it, and
-# the page of web/page copied into web/dist with the commit it is built from: web/README.md.
+# the page of web/page copied into web/dist with its release filled in: web/README.md.
 # wasm-opt makes the wasm about a quarter smaller and no faster
 web: (lock "web")
     #!/usr/bin/env bash
@@ -127,13 +127,19 @@ web: (lock "web")
     # the script each worker of the pool is made from
     cp -r web/page/threads/snippets web/dist/threads/
     cp web/page/page.css web/page/page.js web/page/worker.js web/page/_headers web/dist/
-    # the page names the commit it is built from, and says when the checkout differs from it
-    changed=""
-    git diff --quiet HEAD || changed=", with changes not committed"
+    # the page names its release and links the README at the release's tag. a build of any
+    # other checkout says which commit it is of, and links that
+    version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml)
+    ref="v$version" build=""
+    if ! git tag --points-at HEAD | grep -qx "$ref"; then
+      ref=$(git rev-parse HEAD)
+      build=", built from commit $(git rev-parse --short HEAD)"
+    fi
+    git diff --quiet HEAD || build="$build, with changes not committed"
     sed -e "s|@REPOSITORY@|$(sed -n 's/^repository = "\(.*\)"/\1/p' Cargo.toml)|g" \
-      -e "s|@COMMIT@|$(git rev-parse HEAD)|g" \
-      -e "s|@COMMIT_SHORT@|$(git rev-parse --short HEAD)|g" \
-      -e "s|@CHANGED@|$changed|g" \
+      -e "s|@VERSION@|$version|g" \
+      -e "s|@REF@|$ref|g" \
+      -e "s|@BUILD@|$build|g" \
       web/page/index.html > web/dist/index.html
 
 # the types of the page's JavaScript, from its JSDoc

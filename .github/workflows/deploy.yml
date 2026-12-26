@@ -1,9 +1,16 @@
 name: deploy
 
+# the page is the one of the latest release: a published release deploys its tag, and a run by
+# hand deploys the tag it is given
 on:
-  push:
-    branches: [main]
+  release:
+    types: [published]
   workflow_dispatch:
+    inputs:
+      tag:
+        description: The release tag to deploy, as v0.3.0
+        required: true
+        type: string
 
 permissions:
   contents: read
@@ -21,6 +28,8 @@ jobs:
       url: https://choon.tetra.cool
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.release.tag_name || inputs.tag }}
       - uses: cachix/install-nix-action@3dc140bfc76c49fbd4dd958429132e3746bcb086 # v31.11.5
       - run: nix develop .#web -c just web-deploy
         env:
