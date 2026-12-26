@@ -1,5 +1,6 @@
 target
 dist
+choon-web.tar.gz
 Cargo.lock
 
 # written by `just web`: the analyzer for the page

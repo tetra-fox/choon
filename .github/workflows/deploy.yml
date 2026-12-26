@@ -1,7 +1,7 @@
 name: deploy
 
-# the page is the one of the latest release: a published release deploys its tag, and a run by
-# hand deploys the tag it is given
+# the page is the one of the latest release: a published release serves the archive of the
+# page its draft was made with, and a run by hand serves that of the tag it is given
 on:
   release:
     types: [published]
@@ -12,6 +12,7 @@ on:
         required: true
         type: string
 
+# the release's archive is read with the run's token
 permissions:
   contents: read
 
@@ -22,7 +23,7 @@ concurrency:
 jobs:
   deploy:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 15
     environment:
       name: cloudflare
       url: https://choon.tetra.cool
@@ -31,6 +32,13 @@ jobs:
         with:
           ref: ${{ github.event.release.tag_name || inputs.tag }}
       - uses: cachix/install-nix-action@3dc140bfc76c49fbd4dd958429132e3746bcb086 # v31.11.5
-      - run: nix develop .#web -c just web-deploy
+      - name: Fetch the page the release carries
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name || inputs.tag }}
+        run: |
+          gh release download "$TAG" --pattern choon-web.tar.gz
+          tar -xzf choon-web.tar.gz -C web
+      - run: nix develop .#web -c just web-upload
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}

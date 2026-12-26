@@ -146,10 +146,17 @@ web: (lock "web")
 web-check: web
     deno check --config web/page/deno.json web/page/page.js web/page/worker.js
 
-# web/dist served by Cloudflare as the Worker of web/wrangler.jsonc. wrangler reads its token
-# from CLOUDFLARE_API_TOKEN, or asks to log in
-web-deploy: web-check
+# web/dist as the archive a release carries and deploy.yml serves
+web-archive: web-check
+    tar -czf web/choon-web.tar.gz -C web dist
+
+# web/dist as it stands served by Cloudflare as the Worker of web/wrangler.jsonc. wrangler
+# reads its token from CLOUDFLARE_API_TOKEN, or asks to log in
+web-upload:
     wrangler deploy --config web/wrangler.jsonc
+
+# the page built from the checkout and served
+web-deploy: web-check web-upload
 
 # the library alone and the program on the manifest's rust-version
 msrv:

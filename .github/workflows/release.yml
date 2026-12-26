@@ -1,5 +1,6 @@
-# a v* tag makes a draft release with the program built for each platform; publishing the draft
-# by hand runs publish.yml. run by hand it only builds the program and keeps the builds as the
+# a v* tag makes a draft release with the program built for each platform and the page of
+# web/ as an archive; publishing the draft by hand runs publish.yml, and deploy.yml, which
+# serves that archive. run by hand it only builds the program and keeps the builds as the
 # run's artifacts
 name: release
 
@@ -21,9 +22,20 @@ jobs:
   binaries:
     uses: tetra-fox/ci/.github/workflows/rust-binaries.yml@main
 
+  page:
+    if: github.event_name == 'push'
+    uses: tetra-fox/ci/.github/workflows/check.yml@main
+    with:
+      recipe: web-archive
+      shell: web
+      cargo-workspaces: "web -> target"
+      timeout-minutes: 45
+      artifact: choon-web
+      artifact-path: web/choon-web.tar.gz
+
   release:
     if: github.event_name == 'push'
-    needs: [check, binaries]
+    needs: [check, binaries, page]
     uses: tetra-fox/ci/.github/workflows/draft-release.yml@main
     permissions:
       contents: write
