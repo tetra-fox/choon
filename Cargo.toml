@@ -9,7 +9,9 @@ repository = "https://github.com/tetra-fox/choon"
 readme = "README.md"
 keywords = ["audio", "flac", "lossless", "transcode", "spectrum"]
 categories = ["multimedia::audio", "command-line-utilities"]
-include = ["/src/", "/README.md", "/LICENSE"]
+# an exclude list that keeps three paths. with an include list cargo finds a package's files by
+# walking every directory, the ignored ones and their symbolic links too, in place of asking git
+exclude = ["/*", "!/src/", "!/README.md", "!/LICENSE"]
 
 [features]
 default = ["cli"]
