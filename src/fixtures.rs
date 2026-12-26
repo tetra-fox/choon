@@ -140,6 +140,7 @@ impl Rng {
 /// Returns `seconds` of a sine at `hz`: a test tone.
 ///
 /// It is one channel at 44.1 kHz, at -15 dBFS.
+#[tracing::instrument(level = "debug", skip_all)]
 pub fn tone(hz: f64, seconds: usize) -> Audio {
   let rate = 44_100u32;
   let step = 2.0 * std::f64::consts::PI * hz / f64::from(rate);
@@ -159,6 +160,7 @@ pub fn tone(hz: f64, seconds: usize) -> Audio {
 ///
 /// The k-th harmonic is at 1/k^`fall`: a sawtooth with `fall` 1, as a synth or a bowed string
 /// has, or a pulse with 0. One channel at 44.1 kHz at -15 dBFS.
+#[tracing::instrument(level = "debug", skip_all)]
 pub fn harmonics(hz: f64, top: f64, fall: f64) -> Audio {
   let rate = 44_100u32;
   let length = SECONDS * rate as usize;
@@ -212,6 +214,7 @@ pub fn combed(hz: f64) -> f64 {
 /// It falls 6 dB an octave from 2 kHz and 24 dB an octave from 15 kHz, with notes every 3 s
 /// decaying over 2.5 s and phrases swelling by 30 dB over 40 s, at -24 dBFS overall, so its
 /// tails sit near the quantization noise.
+#[tracing::instrument(level = "debug", skip_all)]
 pub fn classical(seconds: usize) -> Audio {
   let rate = 44_100u32;
   let spectrum =
@@ -267,6 +270,7 @@ pub fn music(seed: u64, rate: u32, envelope: impl Fn(f64) -> f64 + Copy) -> Audi
 }
 
 /// Returns [`music`] lasting `seconds`.
+#[tracing::instrument(level = "debug", skip_all)]
 pub fn music_for(
   seconds: usize,
   seed: u64,
@@ -358,6 +362,7 @@ impl Audio {
   ///
   /// A higher rate holds nothing above the old rate's band, as a converter leaves it. A lower
   /// rate drops what is above its own band.
+  #[tracing::instrument(level = "debug", skip_all)]
   pub fn resampled(&self, rate: u32) -> Audio {
     let mut planner = RealFftPlanner::<f32>::new();
     let channels = self
@@ -440,6 +445,7 @@ pub fn write_flac(audio: &Audio, bits: u32, padded: bool, path: &Path) {
 /// The samples are `bits`-bit, or 16-bit stored in 24 bits when `padded`. The stream holds
 /// whole blocks of [`FLAC_BLOCK`] sample frames and leaves out the frames after the last whole
 /// block.
+#[tracing::instrument(level = "debug", skip_all)]
 pub fn flac(audio: &Audio, bits: u32, padded: bool) -> Vec<u8> {
   let mut sink = flacenc::bitsink::ByteSink::new();
   flac_stream(audio, bits, padded).write(&mut sink).unwrap();
@@ -450,6 +456,7 @@ pub fn flac(audio: &Audio, bits: u32, padded: bool) -> Vec<u8> {
 ///
 /// The samples are the ones [`flac`] writes, and the stream keeps the frames after the last
 /// whole block that [`flac`] leaves out.
+#[tracing::instrument(level = "debug", skip_all)]
 pub fn wavpack(audio: &Audio, bits: u32) -> Vec<u8> {
   let planes = audio.quantized(bits, 7);
   let interleaved: Vec<i32> = (0..planes[0].len())
@@ -468,6 +475,7 @@ pub fn wavpack(audio: &Audio, bits: u32) -> Vec<u8> {
 /// `bits` is 16 or 24, and the samples are the ones [`flac`] writes. The file keeps the frames
 /// after the last whole block that [`flac`] leaves out. The level is extra high with
 /// `extra_high` and fast without.
+#[tracing::instrument(level = "debug", skip_all)]
 pub fn ape(audio: &Audio, bits: u32, extra_high: bool) -> Vec<u8> {
   let planes = audio.quantized(bits, 7);
   let width = (bits / 8) as usize;
@@ -514,6 +522,7 @@ pub struct OneBit {
 ///
 /// Each channel holds the tone of its entry in `hz` at half of full scale, made at the one-bit
 /// rate and put through a second-order sigma-delta modulator.
+#[tracing::instrument(level = "debug", skip_all)]
 pub fn one_bit_tones(hz: &[f64], seconds: usize) -> OneBit {
   let rate = 64 * 44_100u32;
   let samples = seconds * rate as usize;
@@ -707,6 +716,7 @@ fn flac_stream(audio: &Audio, bits: u32, padded: bool) -> flacenc::component::St
 }
 
 /// Writes `audio`, two channels at 44.1 kHz, as a constant-bitrate MP3 at `path`.
+#[tracing::instrument(level = "debug", skip_all)]
 pub fn write_mp3(audio: &Audio, bitrate: Bitrate, path: &Path) {
   // rounded to 16 bits without dither
   let rounded = |channel: &Vec<f32>| -> Vec<i16> {
@@ -768,6 +778,7 @@ pub fn add_cover(path: &Path, bytes: usize) {
 }
 
 /// Returns the audio of the file at `path`, decoded whole.
+#[tracing::instrument(level = "debug", skip_all)]
 pub fn decoded(path: &Path) -> Audio {
   let file = std::fs::File::open(path).unwrap();
   let mut decoder = Decoder::from_source(Box::new(file), &hint_of(path)).unwrap();
@@ -826,6 +837,7 @@ pub enum LongWindow {
 /// 0.7 times the level of their band of 16 lines, as an encoder at a low bitrate does. The
 /// first block starts `delay` samples before the audio, `delay` at most the hop, so the
 /// decode's frame grid is at an offset of the hop less `delay`.
+#[tracing::instrument(level = "debug", skip_all)]
 pub fn through_transform(audio: &Audio, window: LongWindow, delay: usize) -> Audio {
   transform_coded(audio, window, delay, |lines| {
     for band in lines.chunks_mut(16) {
@@ -842,6 +854,7 @@ pub fn through_transform(audio: &Audio, window: LongWindow, delay: usize) -> Aud
 /// The lines under 16 kHz are rounded by scalefactor band, with the bands of a long block at
 /// 44.1 and 48 kHz: each to a whole number to the power 4/3 times the band's step, the whole
 /// power of the fourth root of two nearest 0.7 times the band's level.
+#[tracing::instrument(level = "debug", skip_all)]
 pub fn through_stepped_transform(audio: &Audio, window: LongWindow, delay: usize) -> Audio {
   let bands = aac_bands(audio.rate).expect("the rate is 44.1 or 48 kHz");
   transform_coded(audio, window, delay, |lines| {
@@ -1080,6 +1093,7 @@ pub struct OpusStream {
 }
 
 /// Returns `audio`, one or two channels at 48 kHz, encoded by libopus with `settings`.
+#[tracing::instrument(level = "debug", skip_all)]
 pub fn opus(audio: &Audio, settings: OpusSettings) -> OpusStream {
   assert_eq!(audio.rate, 48_000, "the audio is at 48 kHz");
   let channels = match audio.channels.len() {

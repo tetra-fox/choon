@@ -508,6 +508,7 @@ fn measure_opened(opened: Result<Decoder, Error>, settings: &Settings) -> Result
   }
 }
 
+#[tracing::instrument(level = "debug", skip_all)]
 fn measure_decoded(mut decoder: Decoder, settings: &Settings) -> Result<Measured, Error> {
   let claimed = decoder.claimed.clone();
   let rate = claimed.sample_rate as usize;
@@ -747,6 +748,7 @@ struct Stretches {
 
 /// reads the grid segments that sampled windows did not fill, seeking once to each and placing
 /// its samples by their packets' timestamps. a segment that cannot be read whole stays short
+#[tracing::instrument(level = "debug", skip_all)]
 fn read_segments(
   decoder: &mut Decoder,
   segments: &mut Segments,
@@ -970,6 +972,7 @@ enum Windows<'a> {
 
 /// reads windows one after another from the start of the file, where the decoder must be, and
 /// measures those `read` asks for
+#[tracing::instrument(level = "debug", skip_all)]
 fn whole(
   decoder: &mut Decoder,
   measuring: &mut Measuring<'_>,
@@ -1038,6 +1041,7 @@ fn whole(
 /// measures one window at each of `picks`, seeking to each, or reading from the start when the
 /// file cannot be sought in and the decoder is still `at_start`. a file that gives out early
 /// ends where the furthest window read ends
+#[tracing::instrument(level = "debug", skip_all)]
 fn sampled(
   decoder: &mut Decoder,
   measuring: &mut Measuring<'_>,

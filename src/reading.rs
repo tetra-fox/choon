@@ -278,6 +278,7 @@ impl Measured {
   /// # Ok(())
   /// # }
   /// ```
+  #[tracing::instrument(level = "debug", skip_all)]
   pub fn read(&self, thresholds: &ReadingThresholds) -> Reading {
     let claimed = &self.claimed;
     let nyquist = f64::from(claimed.sample_rate) / 2.0;

@@ -2,6 +2,7 @@
 //! thread pool, and what the jobs found gathered into a [`Scan`]
 
 use rayon::prelude::*;
+use tracing::debug_span;
 
 use super::aac::{self, Aac, AacStepper, Window, aac_bands};
 use super::lattice;
@@ -49,6 +50,7 @@ pub(crate) fn jobs(opus: bool, other_rate: bool, wma: bool) -> usize {
 /// with `wma`, and with `other_rate` a file at 44.1 or 48 kHz is scanned for MP3 and AAC at
 /// the other of the two too. `go_on` is asked before each job and the scan is `None` once it
 /// says not to; `ended` is called as each job ends. panics when a segment is not full.
+#[tracing::instrument(level = "debug", skip_all)]
 pub(crate) fn scan(
   segments: &Segments,
   rate: u32,
@@ -60,6 +62,7 @@ pub(crate) fn scan(
 ) -> Option<Scan> {
   assert!(segments.complete(), "every segment is full before a scan");
   let stretches = opus.as_ref().map(|opus| {
+    let _span = debug_span!("stretches").entered();
     let stretches: Vec<_> = segments
       .0
       .iter()
@@ -74,6 +77,7 @@ pub(crate) fn scan(
     _ => None,
   };
   let other = to_other.filter(|_| other_rate).map(|(rate, resampler)| {
+    let _span = debug_span!("resample").entered();
     let segments: Vec<Option<Segment>> = segments
       .0
       .par_iter()
@@ -125,6 +129,7 @@ pub(crate) fn scan(
     .into_par_iter()
     .map(|job| {
       go_on().then(|| {
+        let _span = debug_span!("job", kind = job.kind(), other_rate = job.other_rate()).entered();
         let curve = match job {
           Job::Aac(window, segment, rate) => Curve::Aac(
             window,
@@ -196,6 +201,7 @@ pub(crate) fn scan(
     .par_iter()
     .map(|segment| {
       go_on().then(|| {
+        let _span = debug_span!("steps").entered();
         let mp3_steps = || {
           mp3_bands.map(|bands| {
             let offset = in_stretch(mp3.offset, segment.start, MP3_HOP);
@@ -306,6 +312,27 @@ enum Job<'a> {
   Mp3(&'a Segment, Rate),
   Opus(&'a lattice::Stretches, usize),
   OpusShort(&'a lattice::Stretches, lattice::Short),
+}
+
+impl Job<'_> {
+  /// what the job looks for, as its span names it
+  fn kind(&self) -> &'static str {
+    match self {
+      Job::Aac(Window::Kbd, ..) => "aac kbd",
+      Job::Aac(Window::Sine, ..) => "aac sine",
+      Job::Aac(Window::Vorbis, ..) => "vorbis",
+      Job::Aac(Window::Wma, ..) => "wma",
+      Job::Aac(Window::Ac3, ..) => "ac3",
+      Job::Mp3(..) => "mp3",
+      Job::Opus(..) => "opus",
+      Job::OpusShort(..) => "opus short",
+    }
+  }
+
+  /// whether the job scans at the other of 44.1 and 48 kHz
+  fn other_rate(&self) -> bool {
+    matches!(self, Job::Aac(_, _, Rate::Other) | Job::Mp3(_, Rate::Other))
+  }
 }
 
 /// what a job found: MP3's and a window's counts of transform values on a log scale at each
