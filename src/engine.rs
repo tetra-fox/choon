@@ -131,8 +131,9 @@ fn thousandths(done: f64) -> u32 {
 }
 
 /// windows that take about as long to measure as one job of the grid scan takes, which weighs
-/// the two in the progress an analysis reports
-const SCAN_JOB_WINDOWS: f64 = 110.0;
+/// the two in the progress an analysis reports. counted on one thread, as a job runs where the
+/// files of a run fill the pool. a file alone scans on every thread and ends sooner than this says
+const SCAN_JOB_WINDOWS: f64 = 35.0;
 
 /// what measures a file's windows: the analyzer, the buffer each window is filled into, one
 /// vector per analyzed channel, and in a file scanned for Opus's frames the count of them on the
@@ -874,7 +875,8 @@ fn scan_grid(
 }
 
 /// the whole seconds `count` windows spread evenly over `seconds` of audio start at: each
-/// second once when there are no more seconds than windows
+/// second once when there are no more seconds than windows. the first is second 0, which a
+/// file that states more audio than it holds still has
 fn picks(seconds: f64, count: usize) -> BTreeSet<u64> {
   let last = (seconds - 1.0).max(0.0);
   let starts = last as u64 + 1;
