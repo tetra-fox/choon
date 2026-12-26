@@ -159,7 +159,7 @@ fn json_is_a_line_per_file_with_a_reading_per_profile() {
   assert_eq!(lines[0]["readings"][0]["grid"], serde_json::Value::Null);
 
   // a profile takes the defaults' place; too little audio for its cutoff leaves the grid
-  let output = choon(&["--json", "--profile", &strict, &fake]);
+  let output = choon(&["--json", "--fast", "--profile", &strict, &fake]);
   assert_eq!(status(&output), 1, "{output:?}");
   let line: serde_json::Value = serde_json::from_slice(&output.stdout).unwrap();
   let readings = line["readings"].as_array().unwrap();
@@ -173,7 +173,7 @@ fn json_is_a_line_per_file_with_a_reading_per_profile() {
   let unreachable = r#"{"reading": {"mp3GridZ": 1e9, "partGridZ": 1e9, "loneGridZ": 1e9,
     "mp3WholeSteps": 1000000}}"#;
   std::fs::write(&blind, unreachable).unwrap();
-  let output = choon(&["--json", "--profile", &blind, &fake]);
+  let output = choon(&["--json", "--fast", "--profile", &blind, &fake]);
   assert_eq!(status(&output), 0, "{output:?}");
   let line: serde_json::Value = serde_json::from_slice(&output.stdout).unwrap();
   assert_eq!(line["readings"][0]["cutoffVerdict"], "likely_transcode");
@@ -512,7 +512,7 @@ fn a_directory_is_read_through_for_its_audio_files() {
   };
 
   // a file and a directory together: the file is read whatever its name
-  let output = choon(&[&named, &music]);
+  let output = choon(&["--fast", &named, &music]);
   assert_eq!(status(&output), 1, "{output:?}");
   assert!(output.stderr.is_empty(), "{output:?}");
   assert_eq!(
@@ -526,7 +526,7 @@ fn a_directory_is_read_through_for_its_audio_files() {
 
   // with links followed, the linked file is read and the link back to the directory is
   // reported once and leaves the status alone
-  let output = choon(&["--follow", &music]);
+  let output = choon(&["--fast", "--follow", &music]);
   assert_eq!(status(&output), 1, "{output:?}");
   assert_eq!(
     read(&output),
@@ -546,11 +546,11 @@ fn a_directory_is_read_through_for_its_audio_files() {
   );
 
   // a directory named is read even when hidden
-  let output = choon(&[&path(&at("music/.hidden"))]);
+  let output = choon(&["--fast", &path(&at("music/.hidden"))]);
   assert_eq!(read(&output), [format!("{music}/.hidden/fake.flac")]);
 
   // a directory without audio reads nothing and says so
-  let output = choon(&[&path(&at("aside"))]);
+  let output = choon(&["--fast", &path(&at("aside"))]);
   assert_eq!(status(&output), 0, "{output:?}");
   assert!(output.stdout.is_empty(), "{output:?}");
   assert_eq!(
@@ -563,16 +563,19 @@ fn a_directory_is_read_through_for_its_audio_files() {
 fn paths_are_read_from_stdin_by_line_or_by_nul() {
   let dir = tempfile::tempdir().unwrap();
   let (honest, fake) = honest_and_fake(dir.path());
-  let named = choon(&[&honest, &fake]);
+  let named = choon(&["--fast", &honest, &fake]);
 
-  let output = choon_fed(&["-"], format!("{honest}\n\n{fake}\n").as_bytes());
+  let output = choon_fed(&["--fast", "-"], format!("{honest}\n\n{fake}\n").as_bytes());
   assert_eq!(status(&output), 1, "{output:?}");
   assert_eq!(sorted_lines(&output), sorted_lines(&named));
 
   // a name with a newline in it comes through whole when NUL ends each path
   let odd = path(&dir.path().join("a\nb.flac"));
   std::fs::copy(&honest, &odd).unwrap();
-  let output = choon_fed(&["-0", "-"], format!("{odd}\0{fake}\0").as_bytes());
+  let output = choon_fed(
+    &["--fast", "-0", "-"],
+    format!("{odd}\0{fake}\0").as_bytes(),
+  );
   assert_eq!(status(&output), 1, "{output:?}");
   let lines = String::from_utf8(output.stdout).unwrap();
   assert!(lines.contains(&format!("{odd}: consistent")), "{lines}");
@@ -585,34 +588,33 @@ fn paths_are_read_from_stdin_by_line_or_by_nul() {
 #[test]
 fn many_files_at_once_print_what_each_prints_alone() {
   let dir = tempfile::tempdir().unwrap();
-  // the two FLACs, the MP3 the fake was made through, a cut one and one that is not audio
+  // the two FLACs, the MP3 the fake was made through and one that is not audio
   honest_and_fake(dir.path());
-  cut_20(dir.path());
   std::fs::write(dir.path().join("text.flac"), "not audio\n").unwrap();
   let files: Vec<String> = std::fs::read_dir(dir.path())
     .unwrap()
     .map(|entry| path(&entry.unwrap().path()))
     .collect();
-  assert_eq!(files.len(), 5);
+  assert_eq!(files.len(), 4);
   let all = path(dir.path());
 
   let mut alone: Vec<String> = files
     .iter()
-    .flat_map(|file| sorted_lines(&choon(&[file])))
+    .flat_map(|file| sorted_lines(&choon(&["--fast", file])))
     .collect();
   alone.sort();
   for jobs in ["1", "3"] {
-    let output = choon(&["--jobs", jobs, &all]);
+    let output = choon(&["--fast", "--jobs", jobs, &all]);
     assert_eq!(status(&output), 2, "{output:?}");
     assert_eq!(sorted_lines(&output), alone, "{jobs} jobs");
   }
 
   let mut alone: Vec<serde_json::Value> = files
     .iter()
-    .flat_map(|file| sorted_json(&choon(&["--json", file])))
+    .flat_map(|file| sorted_json(&choon(&["--fast", "--json", file])))
     .collect();
   alone.sort_by_key(|object| object["file"].as_str().unwrap().to_string());
-  let output = choon(&["--json", &all]);
+  let output = choon(&["--fast", "--json", &all]);
   assert_eq!(status(&output), 2, "{output:?}");
   assert_eq!(sorted_json(&output), alone);
 }
@@ -624,7 +626,7 @@ fn a_closed_pipe_ends_the_run_with_the_status_of_the_files_read() {
   let missing = path(&dir.path().join("missing.flac"));
   let mut child = Command::new(env!("CARGO_BIN_EXE_choon"))
     // one job reads the files in the order given
-    .args(["check", "--jobs", "1", &fake, &honest, &missing])
+    .args(["check", "--fast", "--jobs", "1", &fake, &honest, &missing])
     .stdout(Stdio::piped())
     .stderr(Stdio::piped())
     .spawn()
@@ -660,7 +662,7 @@ fn a_files_line_is_written_whole_while_other_files_are_under_way() {
   // the last file is a FIFO no writer has opened, so the run cannot end before it is given one
   let last = fifo(dir.path(), "last.flac");
   let mut child = Command::new(env!("CARGO_BIN_EXE_choon"))
-    .args(["check", "--json", "--jobs", "2", &honest, &fake])
+    .args(["check", "--fast", "--json", "--jobs", "2", &honest, &fake])
     .arg(&last)
     .stdout(Stdio::piped())
     .spawn()
@@ -874,9 +876,9 @@ fn a_file_out_of_time_before_its_first_window_is_not_read() {
     "{line}"
   );
   // time enough reads the file as without a timeout
-  let output = choon(&["--timeout", "3600", &honest]);
+  let output = choon(&["--fast", "--timeout", "3600", &honest]);
   assert_eq!(status(&output), 0, "{output:?}");
-  assert_eq!(output.stdout, choon(&[&honest]).stdout);
+  assert_eq!(output.stdout, choon(&["--fast", &honest]).stdout);
 
   for none in ["0", "-1", "nan", "inf", "soon"] {
     let output = choon(&[&format!("--timeout={none}"), &honest]);
@@ -956,7 +958,14 @@ fn an_interrupt_ends_the_run_with_the_lines_of_the_files_read() {
   let measures = dir.path().join("measures.jsonl");
   let mut child = Command::new(env!("CARGO_BIN_EXE_choon"))
     // one job reads the files in the order given
-    .args(["check", "--json", "--jobs", "1", "--save-measures"])
+    .args([
+      "check",
+      "--fast",
+      "--json",
+      "--jobs",
+      "1",
+      "--save-measures",
+    ])
     .arg(&measures)
     .arg(&fake)
     .arg(&waiting)

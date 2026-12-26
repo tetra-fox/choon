@@ -176,8 +176,17 @@ fn an_analysis_canceled_at_any_ask_reports_nothing() {
     (result, asked.load(Ordering::Relaxed))
   };
   let (whole, asks) = asked_until(usize::MAX);
-  assert!(whole.unwrap().grid.is_some());
-  for until in 0..asks {
+  let scan = whole.unwrap().grid.expect("the whole analysis scans");
+  let thresholds = settings().thresholds;
+  let jobs = grid::jobs(
+    scan.opus.is_some(),
+    thresholds.scan_other_rate,
+    scan.wma.is_some(),
+  );
+  // the scan's jobs are the last asks and all ask at one place, so the first and the last of
+  // them stand for the rest. every ask before them is made at a place of its own
+  let scan_starts = asks - jobs;
+  for until in (0..=scan_starts).chain([asks - 1]) {
     let (result, _) = asked_until(until);
     assert!(
       matches!(result, Err(Error::Canceled)),

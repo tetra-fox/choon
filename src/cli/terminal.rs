@@ -951,21 +951,34 @@ mod tests {
   use crate::cli::words::{encoder, khz};
   use crate::{Checked, Plan, Thresholds, analyzed};
 
-  /// what the shipped thresholds make of an honest FLAC and of one made from a 128 kbps MP3
-  fn honest_and_fake() -> (Box<Checked>, Box<Checked>) {
+  /// what `audio` as a FLAC reads as. the scan leaves out WMA and the other rate, which no
+  /// reading here turns on and which take most of a scan's time
+  fn checked(audio: &fixtures::Audio) -> Box<Checked> {
     let dir = tempfile::tempdir().unwrap();
-    let honest = dir.path().join("honest.flac");
-    fixtures::write_flac(&music(1, 44_100, pink), 16, false, &honest);
-    let fake = dir.path().join("fake.flac");
-    let through = fixtures::through_mp3(&music(1, 44_100, pink), Bitrate::Kbps128, dir.path());
-    fixtures::write_flac(&through, 16, false, &fake);
-    let profiles = [("default".to_string(), Thresholds::default())];
+    let path = dir.path().join("a.flac");
+    fixtures::write_flac(audio, 16, false, &path);
+    let mut thresholds = Thresholds::default();
+    thresholds.measure.scan_other_rate = false;
+    thresholds.measure.scan_wma = false;
+    let profiles = [("default".to_string(), thresholds)];
     let plan = Plan::new(&profiles, Coverage::Full, None, false, Arc::new(|| false));
-    let checked = |path: &Path| {
-      let (checked, _) = analyzed(path, &plan, &[Arc::default()]).unwrap();
-      Box::new(checked)
-    };
-    (checked(&honest), checked(&fake))
+    let (checked, _) = analyzed(&path, &plan, &[Arc::default()]).unwrap();
+    Box::new(checked)
+  }
+
+  /// the reading of an honest FLAC
+  fn honest() -> Box<Checked> {
+    checked(&music(1, 44_100, pink))
+  }
+
+  /// the reading of a FLAC made from a 128 kbps MP3
+  fn fake() -> Box<Checked> {
+    let dir = tempfile::tempdir().unwrap();
+    checked(&fixtures::through_mp3(
+      &music(1, 44_100, pink),
+      Bitrate::Kbps128,
+      dir.path(),
+    ))
   }
 
   /// one profile's readings without colour in a terminal of `width` columns
@@ -992,7 +1005,7 @@ mod tests {
 
   #[test]
   fn an_encoder_is_the_grids_codec_its_family_and_the_setting_beside_it() {
-    let (_, fake) = honest_and_fake();
+    let fake = fake();
     let reading = &fake.readings[0].reading;
     let named = |codec, family, setting: Option<&str>| {
       let mut reading = reading.clone();
@@ -1053,7 +1066,7 @@ mod tests {
 
   #[test]
   fn a_readout_lines_up_its_values_and_wraps_them_under_themselves() {
-    let (_, fake) = honest_and_fake();
+    let fake = fake();
     let plain = look(true, 60);
     let text = readout(Path::new("album/fake.flac"), &fake, plain);
     let lines: Vec<&str> = text.lines().collect();
@@ -1115,7 +1128,7 @@ mod tests {
 
   #[test]
   fn tables_list_the_flagged_and_the_unread_and_end_with_the_counts() {
-    let (honest, fake) = honest_and_fake();
+    let (honest, fake) = (honest(), fake());
     let rows = [
       row("album/ev\u{1b}[31mil\n.flac", None, &fake),
       row("album/honest.flac", None, &honest),
@@ -1209,7 +1222,7 @@ mod tests {
 
   #[test]
   fn files_are_listed_by_directory_from_the_directory_named() {
-    let (honest, fake) = honest_and_fake();
+    let (honest, fake) = (honest(), fake());
     let mut cut_lower = fake.clone();
     cut_lower.readings[0].reading.cutoff_hz = Some(15_500.0);
     let mut possibly = fake.clone();
@@ -1279,7 +1292,7 @@ mod tests {
 
   #[test]
   fn the_list_fits_the_terminal_and_gives_way_to_lines_in_a_narrow_one() {
-    let (_, fake) = honest_and_fake();
+    let fake = fake();
     let long = "a-recording-with-a-long-name-that-no-terminal-of-80-columns-holds.24.flac";
     let rows = [
       row(&format!("music/{long}"), Some("music"), &fake),
