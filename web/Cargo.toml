@@ -17,6 +17,15 @@ serde_json = { version = "1.0.154", features = ["float_roundtrip"] }
 # pinned: the wasm-bindgen program that writes the JavaScript must be this version, and the
 # flake's `web` shell takes its version from this line
 wasm-bindgen = "=0.2.130"
+# rayon's pool as Web Workers over one shared memory. its workers load the page's module by a
+# relative path, which takes `no-bundler` where nothing bundles the page
+wasm-bindgen-rayon = { version = "1.3.0", features = ["no-bundler"], optional = true }
+
+[features]
+# the build for a page that is cross-origin isolated: the grid scan on a pool of workers, and
+# the progress and the cancel flag at addresses the page reads and writes. needs nightly, as
+# the standard library is built again with atomics
+threads = ["dep:wasm-bindgen-rayon"]
 
 # its own workspace: a build for another target beside the main crate's, with nothing of the
 # program

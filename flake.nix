@@ -83,6 +83,9 @@
         web = pkgs.mkShell {
           # wrangler reports its use to its makers unless told not to
           env.WRANGLER_SEND_METRICS = "false";
+          # the toolchain `just web` builds the wasm with threads on, named by its path as the
+          # shell's own cargo is the stable one
+          env.NIGHTLY = "${ci.lib.nightly pkgs}";
 
           packages = with pkgs; [
             toolchain

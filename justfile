@@ -90,23 +90,43 @@ fuzz TARGET SECONDS="": fuzz-seed
 # the web recipes need wasm-bindgen's program, wasm-opt and deno: run them inside
 # `nix develop .#web`
 
-# the analyzer as WebAssembly with SIMD, the JavaScript wasm-bindgen writes for it, and the page
-# of web/page copied into web/dist with the commit it is built from: web/README.md. wasm-opt
-# makes the wasm about a quarter smaller and no faster
+# the analyzer as WebAssembly with SIMD, built twice: on one thread into web/page/wasm, and
+# with threads over a shared memory into web/page/threads, which takes nightly to build the
+# standard library again with atomics. each with the JavaScript wasm-bindgen writes for it, and
+# the page of web/page copied into web/dist with the commit it is built from: web/README.md.
+# wasm-opt makes the wasm about a quarter smaller and no faster
 web: (lock "web")
     #!/usr/bin/env bash
     set -euo pipefail
-    RUSTFLAGS="-C target-feature=+simd128" cargo build --manifest-path web/Cargo.toml --lib --release --target wasm32-unknown-unknown
-    # without the default path the JavaScript names no wasm file, as web/dist has the wasm as
-    # base64 alone
-    wasm-bindgen --target web --omit-default-module-path --out-dir web/page/wasm web/target/wasm32-unknown-unknown/release/choon_web.wasm
-    wasm-opt -O2 web/page/wasm/choon_web_bg.wasm -o web/page/wasm/choon_web_bg.wasm
-    # the wasm as a module the worker imports
-    { printf 'export default "'; base64 < web/page/wasm/choon_web_bg.wasm | tr -d '\n'; printf '";\n'; } > web/page/wasm/choon_web_wasm.js
+    simd="-C target-feature=+simd128"
+    # a memory every thread shares, imported so that a worker is given the one its pool has,
+    # no larger than 1 GiB, and the symbols wasm-bindgen sets a thread's own storage up with
+    shared="-C target-feature=+simd128,+atomics,+bulk-memory -C link-arg=--shared-memory \
+      -C link-arg=--import-memory -C link-arg=--max-memory=1073741824 \
+      -C link-arg=--export=__wasm_init_tls -C link-arg=--export=__tls_size \
+      -C link-arg=--export=__tls_align -C link-arg=--export=__tls_base"
+    RUSTFLAGS="$simd" cargo build --manifest-path web/Cargo.toml --lib --release \
+      --target wasm32-unknown-unknown
+    RUSTFLAGS="$shared" RUSTC="$NIGHTLY/bin/rustc" CARGO_TARGET_DIR=web/target/threads \
+      "$NIGHTLY/bin/cargo" build --manifest-path web/Cargo.toml --lib --release \
+      --target wasm32-unknown-unknown --features threads -Z build-std=panic_abort,std
     rm -rf web/dist
-    mkdir -p web/dist/wasm
-    cp web/page/page.css web/page/page.js web/page/worker.js web/dist/
-    cp web/page/wasm/choon_web.js web/page/wasm/choon_web_wasm.js web/dist/wasm/
+    for build in wasm threads; do
+      built=web/target/wasm32-unknown-unknown/release/choon_web.wasm
+      [ $build = threads ] && built=web/target/threads/wasm32-unknown-unknown/release/choon_web.wasm
+      rm -rf web/page/$build
+      # without the default path the JavaScript names no wasm file, as web/dist has the wasm as
+      # base64 alone
+      wasm-bindgen --target web --omit-default-module-path --out-dir web/page/$build "$built"
+      wasm-opt -O2 web/page/$build/choon_web_bg.wasm -o web/page/$build/choon_web_bg.wasm
+      # the wasm as a module the worker imports
+      { printf 'export default "'; base64 < web/page/$build/choon_web_bg.wasm | tr -d '\n'; printf '";\n'; } > web/page/$build/choon_web_wasm.js
+      mkdir -p web/dist/$build
+      cp web/page/$build/choon_web.js web/page/$build/choon_web_wasm.js web/dist/$build/
+    done
+    # the script each worker of the pool is made from
+    cp -r web/page/threads/snippets web/dist/threads/
+    cp web/page/page.css web/page/page.js web/page/worker.js web/page/_headers web/dist/
     # the page names the commit it is built from, and says when the checkout differs from it
     changed=""
     git diff --quiet HEAD || changed=", with changes not committed"

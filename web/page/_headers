@@ -1,0 +1,4 @@
+# what a browser asks for before it lets a page share memory between threads
+/*
+  Cross-Origin-Opener-Policy: same-origin
+  Cross-Origin-Embedder-Policy: require-corp

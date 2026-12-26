@@ -1,4 +1,5 @@
 /** @typedef {import("./worker.js").Posted} Posted */
+/** @typedef {import("./worker.js").Shared} Shared */
 
 /**
  * what `check` returns, as far as the page shows it: web/README.md has the whole shape
@@ -79,6 +80,11 @@ let worker = null;
 let version = null;
 /** @type {ReturnType<typeof setInterval> | undefined} */
 let ticking;
+// what the worker shares of an analyzer with threads, known once it is up
+/** @type {Shared | null} */
+let shared = null;
+// whether the file being read was canceled, which its worker has yet to answer
+let canceling = false;
 
 /**
  * a length of time in whole seconds, in the program's words from 10 s on
@@ -86,6 +92,15 @@ let ticking;
  */
 function length(seconds) {
   return seconds < 60 ? `${seconds} s` : `${Math.floor(seconds / 60)} min ${seconds % 60} s`;
+}
+
+/**
+ * the 32-bit number at `address` of the shared memory, which grows into another buffer
+ * @param {Shared} shared
+ * @param {number} address
+ */
+function word({ memory }, address) {
+  return /** @type {const} */ ([new Int32Array(memory.buffer), address / 4]);
 }
 
 /** @param {Named} named */
@@ -176,7 +191,11 @@ function render() {
   for (const item of items) {
     if (item.state !== "reading") continue;
     const time = rows.get(item.id)?.row.querySelector(".time");
-    if (time) time.textContent = length(Math.floor((now - item.started) / 1000));
+    if (!time) continue;
+    const seconds = length(Math.floor((now - item.started) / 1000));
+    // the analyzer counts its work in thousandths
+    const done = shared ? `, ${Math.floor(Atomics.load(...word(shared, shared.progressAt)) / 10)}%` : "";
+    time.textContent = seconds + done;
   }
 }
 
@@ -232,17 +251,19 @@ function start() {
     if ("version" in data) {
       const first = version === null;
       version = data.version;
+      shared = data.shared ?? null;
       if (first) restore();
     } else if ("result" in data) {
       finished(posted(), { result: JSON.parse(data.result) });
     } else {
-      finished(posted(), { why: data.error });
+      finished(posted(), { why: canceling ? "canceled" : data.error });
     }
   });
   // a trap, or an analyzer that did not start. its memory is not used again
   started.addEventListener("error", () => {
     started.terminate();
     worker = null;
+    shared = null;
     if (current === null) {
       notice.textContent = "The analyzer did not start in this browser";
       notice.hidden = false;
@@ -268,8 +289,11 @@ function next() {
   if (!item || !("file" in item)) return;
   current = item.id;
   put({ ...item, state: "reading", started: performance.now() });
-  ticking = setInterval(render, 1000);
+  // a second is the least the time shown changes by, and progress moves sooner
+  ticking = setInterval(render, shared ? 250 : 1000);
   worker ??= start();
+  canceling = false;
+  if (shared) Atomics.store(...word(shared, shared.canceledAt), 0);
   worker.postMessage(item.file);
   render();
 }
@@ -299,10 +323,16 @@ function finished(id, end) {
   next();
 }
 
-// a worker inside `check` hears nothing, so the one reading the item is ended and the next
-// file gets another
+// a worker inside `check` hears nothing. with threads the analyzer reads the number the page
+// writes here and the worker answers that it stopped. without, the worker reading the item is
+// ended and the next file gets another
 /** @param {number} id */
 function canceled(id) {
+  if (id === current && shared) {
+    canceling = true;
+    Atomics.store(...word(shared, shared.canceledAt), 1);
+    return;
+  }
   if (id === current) {
     worker?.terminate();
     worker = null;

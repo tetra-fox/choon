@@ -4,6 +4,7 @@ Cargo.lock
 
 # written by `just web`: the analyzer for the page
 page/wasm
+page/threads
 
 # written by wrangler
 .wrangler
