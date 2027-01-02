@@ -31,7 +31,6 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.event.release.tag_name || inputs.tag }}
-      - uses: tetra-fox/devkit/setup-nix@main
       - name: Fetch the page the release carries
         env:
           GH_TOKEN: ${{ github.token }}
@@ -39,6 +38,8 @@ jobs:
         run: |
           gh release download "$TAG" --pattern choon-web.tar.gz
           tar -xzf choon-web.tar.gz -C web
-      - run: nix develop .#web -c just web-upload
-        env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      - uses: tetra-fox/devkit/worker-deploy@main
+        with:
+          api-token: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          shell: web
+          recipe: web-upload
