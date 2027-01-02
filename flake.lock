@@ -1,6 +1,6 @@
 {
   "nodes": {
-    "ci": {
+    "devkit": {
       "inputs": {
         "nixpkgs": "nixpkgs",
         "rust-overlay": "rust-overlay"
@@ -9,13 +9,13 @@
         "lastModified": 1798282984,
         "narHash": "sha256-GrzwA+jmHNQcWuSetrvKuLlmaMzH2q/BMKtdzked7BA=",
         "owner": "tetra-fox",
-        "repo": "ci",
+        "repo": "devkit",
         "rev": "837ddc4d93bdc040ac8956021e0e5affd44717e6",
         "type": "github"
       },
       "original": {
         "owner": "tetra-fox",
-        "repo": "ci",
+        "repo": "devkit",
         "type": "github"
       }
     },
@@ -37,13 +37,13 @@
     },
     "root": {
       "inputs": {
-        "ci": "ci"
+        "devkit": "devkit"
       }
     },
     "rust-overlay": {
       "inputs": {
         "nixpkgs": [
-          "ci",
+          "devkit",
           "nixpkgs"
         ]
       },

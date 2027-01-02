@@ -1,13 +1,13 @@
 {
   description = "choon, which tells whether an audio file is what its format claims";
 
-  inputs.ci.url = "github:tetra-fox/ci";
+  inputs.devkit.url = "github:tetra-fox/devkit";
 
-  outputs = {ci, ...}: {
-    devShells = ci.lib.eachSystem ci.lib.systems (
+  outputs = {devkit, ...}: {
+    devShells = devkit.lib.eachSystem devkit.lib.systems (
       pkgs: let
         inherit (pkgs) lib;
-        toolchain = ci.lib.toolchain pkgs ./rust-toolchain.toml;
+        toolchain = devkit.lib.toolchain pkgs ./rust-toolchain.toml;
         # wasm-bindgen's program writes JavaScript for the wasm-bindgen crate of its own version
         # alone, so it is the one web/Cargo.toml pins
         wasmBindgen =
@@ -37,7 +37,7 @@
           env.RUST_BACKTRACE = "1";
         };
 
-        msrv = pkgs.mkShell {packages = [(ci.lib.msrv pkgs ./Cargo.toml)];};
+        msrv = pkgs.mkShell {packages = [(devkit.lib.msrv pkgs ./Cargo.toml)];};
 
         # the encoders samples/make.sh runs
         samples = pkgs.mkShell {packages = encoders;};
@@ -72,7 +72,7 @@
 
         fuzz = pkgs.mkShell {
           packages = [
-            (ci.lib.nightly pkgs)
+            (devkit.lib.nightly pkgs)
             pkgs.cargo-fuzz
             pkgs.just
           ];
@@ -85,7 +85,7 @@
           env.WRANGLER_SEND_METRICS = "false";
           # the toolchain `just web` builds the wasm with threads on, named by its path as the
           # shell's own cargo is the stable one
-          env.NIGHTLY = "${ci.lib.nightly pkgs}";
+          env.NIGHTLY = "${devkit.lib.nightly pkgs}";
 
           packages = with pkgs; [
             toolchain
@@ -100,6 +100,6 @@
       }
     );
 
-    formatter = ci.formatter;
+    formatter = devkit.formatter;
   };
 }
